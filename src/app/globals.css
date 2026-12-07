@@ -36,9 +36,6 @@
   --preview-hover-border: #d4d4d8;
   --shot-border: rgb(0 0 0 / 0.1);
   --shot-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.16);
-  --status-bg: #f4f4f5;
-  --status-border: #e4e4e7;
-  --status-fg: #3f3f46;
   --card-muted: #52525b;
   --tooltip-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.14);
   --contrib-0: #ebedf0;
@@ -90,9 +87,6 @@
   --preview-hover-border: #ffffff;
   --shot-border: rgb(255 255 255 / 0.1);
   --shot-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.78);
-  --status-bg: #151515;
-  --status-border: #2e2e2e;
-  --status-fg: #b8b8b8;
   --card-muted: #8f8f8f;
   --tooltip-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.75);
   --contrib-0: #161616;
@@ -714,15 +708,16 @@
 }
 
 .hero-role {
-  margin-top: -8px;
-  font-size: 26px;
-  line-height: 28px;
+  margin-top: -6px;
+  font-size: 21px;
+  line-height: 26px;
   font-weight: 400;
-  letter-spacing: -1px;
+  letter-spacing: -0.6px;
   color: var(--ink);
 }
 
 .hero-role span {
+  display: block;
   color: var(--muted);
 }
 
@@ -748,21 +743,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.creative-tag {
-  position: absolute;
-  right: -7px;
-  bottom: -7px;
-  background-color: var(--bg);
-  color: var(--white);
-  font-size: 13px;
-  line-height: 17px;
-  font-weight: 400;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--rule);
-  z-index: 3;
 }
 
 /* Sections */
@@ -1024,45 +1004,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.lorex-stats {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.lorex-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--status-border);
-  border-radius: 999px;
-  background-color: var(--status-bg);
-  padding: 3px 9px;
-  font-size: 11px;
-  line-height: 14px;
-  font-weight: 500;
-  color: var(--status-fg);
-  white-space: nowrap;
-}
-
-.lorex-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.lorex-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 500;
-  color: var(--card-muted);
 }
 
 .lorex-desc {
@@ -1642,11 +1583,6 @@
     animation: settleScale 700ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards;
   }
 
-  .creative-tag {
-    opacity: 0;
-    animation: fadeIn 300ms ease 850ms forwards;
-  }
-
   .section-rule {
     transform: scaleX(0);
     transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1887,8 +1823,9 @@
   }
 
   .hero-role {
-    font-size: 22px;
-    line-height: 25px;
+    font-size: 18px;
+    line-height: 23px;
+    letter-spacing: -0.4px;
   }
 
   .hero-photo-frame {

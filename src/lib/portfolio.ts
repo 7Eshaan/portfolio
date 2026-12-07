@@ -32,10 +32,6 @@ export interface ProjectMediaConfig {
     alt: string;
     contain?: boolean;
   };
-  status?: {
-    label: string;
-    color: string;
-  };
 }
 
 export const portfolioData = {
@@ -58,12 +54,11 @@ export const portfolioData = {
     { label: "Linkedin", href: "https://www.linkedin.com/in/eshaan-dogra" },
   ] satisfies readonly SocialLink[],
   hero: {
-    greeting: "Hello, world! 👋",
+    greeting: "Sup 🤙",
     hiText: "Hi, I'm",
     name: "Eshaan Dogra",
-    rolePrefix: "Personal portfolio",
-    roleHighlight: "/ FULL STACK DEVELOPER",
-    badge: "Creative",
+    rolePrefix: "Building systems that matter",
+    roleHighlight: "/ Agents & Infrastructure",
     photo: {
       src: "/pfp.jpg",
       alt: "Eshaan Dogra's profile picture",

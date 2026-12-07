@@ -1,45 +1,10 @@
 import Image from "next/image";
-import { type GitHubProject, getPinnedProjects } from "@/lib/github";
+import { getPinnedProjects } from "@/lib/github";
 import { type ProjectMediaConfig, portfolioData } from "@/lib/portfolio";
 import { RevealSection } from "./RevealSection";
 import { TechBrandIcon } from "./TechBrandIcon";
 
 const MAX_TECH_ICONS = 5;
-
-function getProjectStatus(
-  project: GitHubProject,
-  fallbackDemo?: string,
-): {
-  label: string;
-  color: string;
-} {
-  if (project.archived) {
-    return { label: "Archived", color: "#888888" };
-  }
-  if (project.demo ?? fallbackDemo) {
-    return { label: "Live", color: "#7cb87c" };
-  }
-  return { label: "Building", color: "#e85d20" };
-}
-
-function GitHubOctocatIcon() {
-  return (
-    <svg
-      width={14}
-      height={14}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
 
 export async function ProjectsSection() {
   const {
@@ -77,8 +42,6 @@ export async function ProjectsSection() {
               {pinnedProjects.map((project) => {
                 const detail = overrides[project.name.toLowerCase()];
                 const title = detail?.title ?? project.name;
-                const status =
-                  detail?.status ?? getProjectStatus(project, detail?.demo);
                 const resolvedTech =
                   project.tech.length > 1 || !detail?.tech
                     ? project.tech
@@ -135,21 +98,6 @@ export async function ProjectsSection() {
 
                     <div className="lorex-header">
                       <h4 className="lorex-title">{title}</h4>
-                      <div className="lorex-stats">
-                        <span className="lorex-status">
-                          <span
-                            className="lorex-status-dot"
-                            style={{ backgroundColor: status.color }}
-                            aria-hidden="true"
-                          />
-                          <span>{status.label}</span>
-                        </span>
-                        <span className="lorex-stars" title="GitHub stars">
-                          <GitHubOctocatIcon />
-                          <span className="sr-only">GitHub stars: </span>
-                          <span>{project.stars}</span>
-                        </span>
-                      </div>
                     </div>
 
                     <p className="lorex-desc">

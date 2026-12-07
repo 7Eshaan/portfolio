@@ -65,7 +65,6 @@ export function Hero() {
               priority
             />
           </div>
-          <span className="creative-tag">{hero.badge}</span>
         </div>
       </div>
     </header>
