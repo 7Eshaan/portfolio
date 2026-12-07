@@ -8,11 +8,6 @@ export interface SocialLink {
   href: string;
 }
 
-export interface AboutMetaItem {
-  label: string;
-  value: string;
-}
-
 export interface SoftwareApp {
   name: string;
   note: string;
@@ -131,11 +126,6 @@ export const portfolioData = {
       "I build cool stuff that actually gets used. I’m a second-year B.Tech CSE student, currently deep into Go, AI agents, MCPs, and backend systems. I care about clean architecture and good design, and I like when both show up in the same project.",
       "Today I’m especially interested in AI agents, MCP, backend infrastructure, and distributed systems. I enjoy building things, exploring how systems work under the hood, and turning ideas into software.",
     ],
-    meta: [
-      { label: "Currently working:", value: "Freelance" },
-      { label: "Currently learning:", value: "Mobile Development" },
-      { label: "Achievement:", value: "100+ projects completed" },
-    ] satisfies readonly AboutMetaItem[],
   },
   projects: {
     label: "PROJECTS",

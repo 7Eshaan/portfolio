@@ -815,30 +815,6 @@
   gap: 22px;
 }
 
-.about-meta {
-  margin-top: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 16px;
-  line-height: 26px;
-  font-weight: 400;
-}
-
-.about-meta-row {
-  display: grid;
-  grid-template-columns: 170px 1fr;
-  gap: 12px;
-}
-
-.about-meta-label {
-  color: var(--ink);
-}
-
-.about-meta-value {
-  color: var(--muted);
-}
-
 /* Projects */
 .projects-section {
   padding-bottom: 100px;

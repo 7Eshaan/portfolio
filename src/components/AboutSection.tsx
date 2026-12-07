@@ -16,14 +16,6 @@ export function AboutSection() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <div className="about-meta">
-            {about.meta.map((item) => (
-              <div key={item.label} className="about-meta-row">
-                <span className="about-meta-label">{item.label}</span>
-                <span className="about-meta-value">{item.value}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </RevealSection>
