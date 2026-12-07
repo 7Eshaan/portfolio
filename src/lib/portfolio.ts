@@ -60,6 +60,12 @@ export const portfolioData = {
       width: 946,
       height: 518,
     },
+    banner: {
+      src: "/hero-banner.jpg",
+      alt: "Illuminated night cityscape skyline",
+      width: 2000,
+      height: 1500,
+    },
     listening: {
       title: "Breathe",
       artist: "Yeat",
