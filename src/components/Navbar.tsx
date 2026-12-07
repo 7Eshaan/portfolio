@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { portfolioData } from "@/lib/portfolio";
 
 export function Navbar() {
@@ -19,12 +20,15 @@ export function Navbar() {
           </svg>
         </span>
       </div>
-      <div className="nav-links">
-        {portfolioData.navLinks.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
-        ))}
+      <div className="nav-right">
+        <div className="nav-links">
+          {portfolioData.navLinks.map((link) => (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </div>
+        <ThemeToggle />
       </div>
     </nav>
   );

@@ -340,3 +340,579 @@ export function getPinnedProjects(
     { revalidate: REVALIDATE_SECONDS },
   )();
 }
+
+export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
+
+export interface ContributionDay {
+  date: string;
+  count: number;
+  level: ContributionLevel;
+  tooltip: string;
+}
+
+export interface ContributionMonthLabel {
+  label: string;
+  weekIndex: number;
+}
+
+export interface ContributionCalendar {
+  total: number;
+  weeks: (ContributionDay | null)[][];
+  months: ContributionMonthLabel[];
+}
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const GRAPHQL_LEVEL_MAP: Record<string, ContributionLevel> = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
+
+function clampLevel(value: number): ContributionLevel {
+  if (value <= 0) return 0;
+  if (value === 1) return 1;
+  if (value === 2) return 2;
+  if (value === 3) return 3;
+  return 4;
+}
+
+function formatDayTooltip(date: string, count: number): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  const formatted = Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+  if (count === 0) return `No contributions on ${formatted}`;
+  return `${count} ${count === 1 ? "contribution" : "contributions"} on ${formatted}`;
+}
+
+function buildMonthLabels(
+  weeks: (ContributionDay | null)[][],
+): ContributionMonthLabel[] {
+  const labels: ContributionMonthLabel[] = [];
+  let prevMonth = -1;
+
+  for (let weekIndex = 0; weekIndex < weeks.length; weekIndex++) {
+    const firstDay = weeks[weekIndex].find(
+      (day): day is ContributionDay => day !== null,
+    );
+    if (!firstDay) continue;
+
+    const month = new Date(`${firstDay.date}T00:00:00Z`).getUTCMonth();
+    if (Number.isNaN(month)) continue;
+
+    if (month !== prevMonth) {
+      prevMonth = month;
+      const prev = labels[labels.length - 1];
+      if (prev && weekIndex - prev.weekIndex < 3) {
+        if (prev.weekIndex === 0) {
+          labels[labels.length - 1] = {
+            label: MONTH_NAMES[month],
+            weekIndex,
+          };
+        }
+        continue;
+      }
+      if (weekIndex === 0) {
+        // Leave out partial leading month at week 0 if week 1–3 starts next month.
+        const upcoming = weeks.slice(1, 4).some((col) =>
+          col.some((day) => {
+            if (!day) return false;
+            return new Date(`${day.date}T00:00:00Z`).getUTCMonth() !== month;
+          }),
+        );
+        if (upcoming) continue;
+      }
+      labels.push({ label: MONTH_NAMES[month], weekIndex });
+    }
+  }
+
+  return labels;
+}
+
+async function fetchCalendarFromGraphQL(
+  username: string,
+): Promise<ContributionCalendar | null> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return null;
+
+  const query = `
+    query ($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }`;
+
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      ...HEADERS,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query, variables: { login: username } }),
+    next: { revalidate: REVALIDATE_SECONDS },
+  });
+  if (!res.ok) return null;
+
+  interface GraphQLDay {
+    date: string;
+    contributionCount: number;
+    contributionLevel: string;
+  }
+
+  const json = (await res.json()) as {
+    data?: {
+      user?: {
+        contributionsCollection?: {
+          contributionCalendar?: {
+            totalContributions: number;
+            weeks: Array<{ contributionDays: GraphQLDay[] }>;
+          };
+        };
+      };
+    };
+  };
+
+  const calendar =
+    json.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!calendar) return null;
+
+  const weeks: (ContributionDay | null)[][] = calendar.weeks.map((week) => {
+    const column: (ContributionDay | null)[] = Array.from(
+      { length: 7 },
+      () => null,
+    );
+    for (const day of week.contributionDays) {
+      const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+      if (Number.isNaN(weekday)) continue;
+      column[weekday] = {
+        date: day.date,
+        count: day.contributionCount,
+        level: GRAPHQL_LEVEL_MAP[day.contributionLevel] ?? 0,
+        tooltip: formatDayTooltip(day.date, day.contributionCount),
+      };
+    }
+    return column;
+  });
+
+  return {
+    total: calendar.totalContributions,
+    weeks,
+    months: buildMonthLabels(weeks),
+  };
+}
+
+async function fetchCalendarFromWeb(
+  username: string,
+): Promise<ContributionCalendar | null> {
+  const res = await fetch(
+    `https://github.com/users/${username}/contributions`,
+    {
+      headers: HEADERS,
+      next: { revalidate: REVALIDATE_SECONDS },
+    },
+  );
+  if (!res.ok) return null;
+
+  const html = await res.text();
+  const totalMatch = html.match(
+    /([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i,
+  );
+  const parsedTotal = totalMatch
+    ? Number(totalMatch[1].replaceAll(",", ""))
+    : 0;
+
+  const tips = new Map<string, string>();
+  for (const match of html.matchAll(
+    /<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/g,
+  )) {
+    tips.set(match[1], cleanText(match[2]));
+  }
+
+  const days: ContributionDay[] = [];
+  for (const match of html.matchAll(/<td\b([^>]*)>/g)) {
+    const attrs = match[1];
+    const date = attrs.match(/data-date="([^"]+)"/)?.[1];
+    const rawLevel = attrs.match(/data-level="([^"]+)"/)?.[1];
+    const id = attrs.match(/\bid="([^"]+)"/)?.[1];
+    if (!date || rawLevel === undefined) continue;
+
+    const tipText = id ? (tips.get(id) ?? "") : "";
+    const countMatch = tipText.match(/^(\d[\d,]*)\s+contribution/i);
+    const count = countMatch ? Number(countMatch[1].replaceAll(",", "")) : 0;
+
+    days.push({
+      date,
+      count,
+      level: clampLevel(Number(rawLevel)),
+      tooltip: formatDayTooltip(date, count),
+    });
+  }
+
+  if (days.length === 0) return null;
+  days.sort((a, b) => a.date.localeCompare(b.date));
+
+  const firstWeekday = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+  const padded: (ContributionDay | null)[] = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...days,
+  ];
+
+  const weeks: (ContributionDay | null)[][] = [];
+  for (let i = 0; i < padded.length; i += 7) {
+    const col = padded.slice(i, i + 7);
+    while (col.length < 7) col.push(null);
+    weeks.push(col);
+  }
+
+  const sumCounts = days.reduce((sum, day) => sum + day.count, 0);
+
+  return {
+    total: parsedTotal > 0 ? parsedTotal : sumCounts,
+    weeks,
+    months: buildMonthLabels(weeks),
+  };
+}
+
+async function fetchContributionCalendar(
+  username: string,
+): Promise<ContributionCalendar | null> {
+  try {
+    const fromGraphql = await fetchCalendarFromGraphQL(username);
+    if (fromGraphql) return fromGraphql;
+  } catch {
+    // fall back to public GitHub contributions calendar
+  }
+
+  try {
+    return await fetchCalendarFromWeb(username);
+  } catch {
+    return null;
+  }
+}
+
+export function getContributionCalendar(
+  username: string,
+): Promise<ContributionCalendar | null> {
+  return unstable_cache(
+    () => fetchContributionCalendar(username),
+    ["github-contributions", username],
+    { revalidate: REVALIDATE_SECONDS },
+  )();
+}
+
+export interface MergedPullRequest {
+  title: string;
+  url: string;
+  repo: string;
+  owner: string;
+  repoName: string;
+  ownerAvatar: string;
+  mergedAt: string;
+  additions: number;
+  deletions: number;
+}
+
+const FALLBACK_MERGED_PRS: Array<{
+  title: string;
+  url: string;
+  repo: string;
+  mergedAt: string;
+}> = [
+  {
+    title:
+      "fix(config): keep the ACL and extended attributes of config.yaml on macOS",
+    url: "https://github.com/version-fox/vfox/pull/890",
+    repo: "version-fox/vfox",
+    mergedAt: "2026-12-03T08:42:06Z",
+  },
+  {
+    title:
+      "fix(admin): config summary shows the reverse proxy auth header when it is disabled",
+    url: "https://github.com/go-gitea/gitea/pull/40618",
+    repo: "go-gitea/gitea",
+    mergedAt: "2026-12-03T02:01:22Z",
+  },
+];
+
+async function resolveOwnerAvatar(owner: string): Promise<string> {
+  const direct = `https://github.com/${owner}.png?size=64`;
+  try {
+    const res = await fetch(direct, {
+      headers: HEADERS,
+      redirect: "manual",
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    const location = res.headers.get("location");
+    if (location && /^https:\/\//.test(location)) return location;
+  } catch {
+    // fall back to github.com avatar redirect
+  }
+  return direct;
+}
+
+async function fetchDiffLineCounts(
+  htmlUrl: string,
+): Promise<{ additions: number; deletions: number }> {
+  try {
+    const res = await fetch(`${htmlUrl}.diff`, {
+      headers: HEADERS,
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    if (!res.ok) return { additions: 0, deletions: 0 };
+
+    const diff = await res.text();
+    let additions = 0;
+    let deletions = 0;
+    for (const line of diff.split("\n")) {
+      if (line.startsWith("+") && !line.startsWith("+++ ")) additions++;
+      else if (line.startsWith("-") && !line.startsWith("--- ")) deletions++;
+    }
+    return { additions, deletions };
+  } catch {
+    return { additions: 0, deletions: 0 };
+  }
+}
+
+async function fetchMergedPrsFromGraphQL(
+  username: string,
+): Promise<MergedPullRequest[] | null> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return null;
+
+  const searchQuery = `is:pr is:merged author:${username} -user:${username}`;
+  const query = `
+    query ($q: String!) {
+      search(query: $q, type: ISSUE, first: 50) {
+        nodes {
+          ... on PullRequest {
+            title
+            url
+            mergedAt
+            additions
+            deletions
+            repository {
+              name
+              nameWithOwner
+              owner {
+                login
+                avatarUrl(size: 64)
+              }
+            }
+          }
+        }
+      }
+    }`;
+
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      ...HEADERS,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query, variables: { q: searchQuery } }),
+    next: { revalidate: REVALIDATE_SECONDS },
+  });
+  if (!res.ok) return null;
+
+  interface GraphQLPrNode {
+    title?: string;
+    url?: string;
+    mergedAt?: string;
+    additions?: number;
+    deletions?: number;
+    repository?: {
+      name: string;
+      nameWithOwner: string;
+      owner: { login: string; avatarUrl: string };
+    };
+  }
+
+  const json = (await res.json()) as {
+    data?: { search?: { nodes?: GraphQLPrNode[] } };
+  };
+  const nodes = json.data?.search?.nodes ?? [];
+
+  return nodes
+    .filter((n): n is Required<GraphQLPrNode> =>
+      Boolean(n.title && n.url && n.mergedAt && n.repository),
+    )
+    .map((node) => ({
+      title: node.title,
+      url: node.url,
+      repo: node.repository.nameWithOwner,
+      owner: node.repository.owner.login,
+      repoName: node.repository.name,
+      ownerAvatar: node.repository.owner.avatarUrl,
+      mergedAt: node.mergedAt,
+      additions: node.additions,
+      deletions: node.deletions,
+    }))
+    .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
+}
+
+async function enrichRestPr(item: {
+  title: string;
+  url: string;
+  repo: string;
+  mergedAt: string;
+  apiUrl?: string;
+}): Promise<MergedPullRequest> {
+  const [owner, repoName] = item.repo.split("/");
+
+  interface RestPrDetail {
+    additions?: number;
+    deletions?: number;
+    merged_at?: string | null;
+    base?: { repo?: { owner?: { avatar_url?: string } } };
+  }
+
+  const prDetail = item.apiUrl
+    ? await fetchJson<RestPrDetail>(item.apiUrl)
+    : null;
+
+  const hasApiDiff =
+    typeof prDetail?.additions === "number" &&
+    typeof prDetail?.deletions === "number";
+
+  const [diffStats, ownerAvatar] = await Promise.all([
+    hasApiDiff
+      ? Promise.resolve({
+          additions: prDetail.additions ?? 0,
+          deletions: prDetail.deletions ?? 0,
+        })
+      : fetchDiffLineCounts(item.url),
+    prDetail?.base?.repo?.owner?.avatar_url
+      ? Promise.resolve(prDetail.base.repo.owner.avatar_url)
+      : resolveOwnerAvatar(owner),
+  ]);
+
+  return {
+    title: item.title,
+    url: item.url,
+    repo: item.repo,
+    owner,
+    repoName: repoName ?? item.repo,
+    ownerAvatar,
+    mergedAt: prDetail?.merged_at ?? item.mergedAt,
+    additions: diffStats.additions,
+    deletions: diffStats.deletions,
+  };
+}
+
+async function fetchMergedPrsFromRest(
+  username: string,
+): Promise<MergedPullRequest[]> {
+  const q = encodeURIComponent(
+    `is:pr is:merged author:${username} -user:${username}`,
+  );
+  const res = await fetch(
+    `https://api.github.com/search/issues?q=${q}&sort=updated&order=desc&per_page=30`,
+    {
+      headers: apiHeaders(),
+      next: { revalidate: REVALIDATE_SECONDS },
+    },
+  );
+
+  interface SearchIssueItem {
+    title: string;
+    html_url: string;
+    repository_url: string;
+    closed_at: string | null;
+    pull_request?: { url?: string; merged_at?: string | null };
+  }
+
+  if (res.ok) {
+    const json = (await res.json()) as { items?: SearchIssueItem[] };
+    const items = json.items ?? [];
+    if (items.length > 0) {
+      const enriched = await Promise.all(
+        items.map((item) =>
+          enrichRestPr({
+            title: item.title,
+            url: item.html_url,
+            repo: item.repository_url.replace(
+              "https://api.github.com/repos/",
+              "",
+            ),
+            mergedAt:
+              item.pull_request?.merged_at ??
+              item.closed_at ??
+              new Date().toISOString(),
+            apiUrl: item.pull_request?.url,
+          }),
+        ),
+      );
+      return enriched.sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
+    }
+  }
+
+  if (username.toLowerCase() === "7eshaan") {
+    const fallback = await Promise.all(
+      FALLBACK_MERGED_PRS.map((pr) => enrichRestPr(pr)),
+    );
+    return fallback.sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
+  }
+
+  return [];
+}
+
+async function fetchMergedPullRequests(
+  username: string,
+): Promise<MergedPullRequest[]> {
+  try {
+    const fromGraphql = await fetchMergedPrsFromGraphQL(username);
+    if (fromGraphql && fromGraphql.length > 0) return fromGraphql;
+  } catch {
+    // fall back to REST search + diff stats
+  }
+
+  try {
+    return await fetchMergedPrsFromRest(username);
+  } catch {
+    return [];
+  }
+}
+
+export function getMergedPullRequests(
+  username: string,
+): Promise<MergedPullRequest[]> {
+  return unstable_cache(
+    () => fetchMergedPullRequests(username),
+    ["github-merged-prs", username],
+    { revalidate: REVALIDATE_SECONDS },
+  )();
+}

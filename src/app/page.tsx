@@ -1,11 +1,11 @@
 import { AboutSection } from "@/components/AboutSection";
 import { BackToTop } from "@/components/BackToTop";
 import { ContactSection } from "@/components/ContactSection";
+import { ContributionsSection } from "@/components/ContributionsSection";
 import { Hero } from "@/components/Hero";
 import { Navbar } from "@/components/Navbar";
+import { OpenSourceSection } from "@/components/OpenSourceSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
-import { ResumeSection } from "@/components/ResumeSection";
-import { ToolsSection } from "@/components/ToolsSection";
 
 export const revalidate = 3600;
 
@@ -15,9 +15,9 @@ export default function Home() {
       <Navbar />
       <Hero />
       <AboutSection />
-      <ToolsSection />
       <ProjectsSection />
-      <ResumeSection />
+      <ContributionsSection />
+      <OpenSourceSection />
       <ContactSection />
       <BackToTop />
     </div>

@@ -23,6 +23,8 @@ export interface SoftwareApp {
 
 export interface ProjectMediaConfig {
   title?: string;
+  demo?: string;
+  tech?: readonly string[];
   image: {
     src: string;
     width: number;
@@ -36,43 +38,6 @@ export interface ProjectMediaConfig {
   };
 }
 
-export interface TimelineEntry {
-  date: string;
-  title: string;
-  description: string;
-}
-
-export interface ResumePanel {
-  title: string;
-  items: readonly string[];
-}
-
-export type ToolId =
-  | "vercel"
-  | "nextjs"
-  | "react"
-  | "tailwindcss"
-  | "typescript"
-  | "prismic"
-  | "supabase"
-  | "prisma"
-  | "mongodb"
-  | "figma"
-  | "git"
-  | "github"
-  | "docker"
-  | "openai"
-  | "slidesgo"
-  | "javascript"
-  | "nodejs"
-  | "angular";
-
-export interface ToolItem {
-  id: ToolId;
-  title: string;
-  wide?: boolean;
-}
-
 export const portfolioData = {
   githubUsername: "7Eshaan",
   projectLimit: 4,
@@ -84,7 +49,7 @@ export const portfolioData = {
   navLinks: [
     { label: "ABOUT", href: "#about" },
     { label: "PROJECTS", href: "#projects" },
-    { label: "RESUME", href: "#resume" },
+    { label: "OPEN SOURCE", href: "#open-source" },
     { label: "CONTACT", href: "#contact" },
   ] satisfies readonly NavLink[],
   socialLinks: [
@@ -177,36 +142,13 @@ export const portfolioData = {
       { label: "Achievement:", value: "100+ projects completed" },
     ] satisfies readonly AboutMetaItem[],
   },
-  tools: {
-    label: "TOOLS & SOFTWARE I USE",
-    upperRow: [
-      { id: "vercel", title: "Vercel" },
-      { id: "nextjs", title: "Next.js" },
-      { id: "react", title: "React" },
-      { id: "tailwindcss", title: "Tailwind CSS", wide: true },
-      { id: "typescript", title: "TypeScript" },
-      { id: "prismic", title: "Prismic", wide: true },
-      { id: "supabase", title: "Supabase" },
-      { id: "prisma", title: "Prisma" },
-      { id: "mongodb", title: "MongoDB" },
-    ] satisfies readonly ToolItem[],
-    lowerRow: [
-      { id: "figma", title: "Figma" },
-      { id: "git", title: "Git" },
-      { id: "github", title: "GitHub" },
-      { id: "docker", title: "Docker" },
-      { id: "openai", title: "OpenAI" },
-      { id: "slidesgo", title: "SlidesGo", wide: true },
-      { id: "javascript", title: "JavaScript" },
-      { id: "nodejs", title: "Node.js" },
-      { id: "angular", title: "Angular" },
-    ] satisfies readonly ToolItem[],
-  },
   projects: {
     label: "PROJECTS",
     heading: "Collaboration fuels my creativity",
     details: {
       plewtus: {
+        demo: "https://plewtus.vercel.app",
+        tech: ["Go", "TypeScript", "CSS", "JavaScript", "Docker"],
         image: {
           src: "/projects/plewtus.jpg",
           width: 1024,
@@ -215,6 +157,7 @@ export const portfolioData = {
         },
       },
       denco: {
+        tech: ["Go", "Shell", "PowerShell"],
         image: {
           src: "/projects/denco.png",
           width: 1024,
@@ -224,6 +167,7 @@ export const portfolioData = {
         },
       },
       tabnaut: {
+        tech: ["TypeScript", "Svelte", "CSS"],
         image: {
           src: "/projects/tabnaut.jpg",
           width: 1024,
@@ -233,6 +177,8 @@ export const portfolioData = {
       },
       "job-application-tracker": {
         title: "Job Tracker",
+        demo: "https://job-application-tracker-ecru.vercel.app",
+        tech: ["TypeScript", "CSS", "JavaScript"],
         image: {
           src: "/projects/job-application-tracker.png",
           width: 1024,
@@ -242,48 +188,10 @@ export const portfolioData = {
       },
     } satisfies Record<string, ProjectMediaConfig>,
   },
-  resume: {
-    label: "RESUME",
-    heading: "My experience over the years",
-    timeline: [
-      {
-        date: "2023 — Present",
-        title: "Freelance Web Development",
-        description:
-          "I work closely with clients to understand their needs and deliver customized solutions that meet their goals.",
-      },
-      {
-        date: "2022 — 2023",
-        title: "Full Stack Web Developer at Freelance",
-        description:
-          "I collaborated with cross-functional teams to design, develop, and maintain web applications.",
-      },
-      {
-        date: "2021 — 2022",
-        title: "Frontend Developer at Dreamix",
-        description:
-          "I contributed to the development of responsive and accessible web interfaces, ensuring optimal user experiences.",
-      },
-    ] satisfies readonly TimelineEntry[],
-    panels: [
-      {
-        title: "Tech Stack",
-        items: ["Next.js", "React.js", "Tailwind CSS", "Supabase", "Prisma"],
-      },
-      {
-        title: "Certifications",
-        items: [
-          "Scrum Fundamentals with Certifications",
-          "Full Stack Web Development",
-          "UI/UX Design Professional Certificate",
-        ],
-      },
-    ] satisfies readonly ResumePanel[],
-  },
   contact: {
     headingLine1: "Let's build something",
     headingLine2: "awesome together",
     email: "eshaandogra7@gmail.com",
-    copyright: "© 2024 Eshaan Dogra. All rights reserved.",
+    copyright: "© 2026 Eshaan Dogra",
   },
 } as const;

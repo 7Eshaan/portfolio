@@ -26,12 +26,20 @@ export const metadata: Metadata = {
   description: portfolioData.seo.description,
 };
 
+// Runs before paint so the saved theme applies without a flash.
+// Dark is the default; only an explicit "light" choice turns it off.
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${ibmPlexMono.variable} ${allura.variable}`}
+      className={`${inter.variable} ${ibmPlexMono.variable} ${allura.variable} dark`}
+      suppressHydrationWarning
     >
+      <head>
+        <script>{themeScript}</script>
+      </head>
       <body>{children}</body>
     </html>
   );

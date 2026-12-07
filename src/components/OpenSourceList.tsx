@@ -1,0 +1,197 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import type { MergedPullRequest } from "@/lib/github";
+
+const MAX_VISIBLE_PRS = 5;
+const DIFF_BLOCK_KEYS = ["b1", "b2", "b3", "b4", "b5"] as const;
+
+function formatStatCount(count: number): string {
+  if (count >= 1000) {
+    const k = count / 1000;
+    return `${Number.isInteger(k) ? k : k.toFixed(1)}K`;
+  }
+  return String(count);
+}
+
+function formatMergedDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const month = date.toLocaleDateString("en-US", {
+    month: "short",
+    timeZone: "UTC",
+  });
+  const year = String(date.getUTCFullYear()).slice(-2);
+  return `${month} ${year}`;
+}
+
+function getDiffBlocks(additions: number, deletions: number): number {
+  const total = additions + deletions;
+  if (total === 0) return 0;
+  if (additions > 0 && deletions === 0) return 5;
+  if (additions === 0 && deletions > 0) return 0;
+  return Math.min(4, Math.max(1, Math.round((additions / total) * 5)));
+}
+
+function formatShippedInto(repoNames: string[]): {
+  highlighted: string;
+  remainder: number;
+} {
+  if (repoNames.length === 0) return { highlighted: "", remainder: 0 };
+  if (repoNames.length === 1) {
+    return { highlighted: repoNames[0], remainder: 0 };
+  }
+  if (repoNames.length === 2) {
+    return {
+      highlighted: `${repoNames[0]} and ${repoNames[1]}`,
+      remainder: 0,
+    };
+  }
+  const head = repoNames.slice(0, 3).join(", ");
+  return {
+    highlighted: head,
+    remainder: Math.max(0, repoNames.length - 3),
+  };
+}
+
+export function OpenSourceList({
+  prs,
+  username,
+}: {
+  prs: MergedPullRequest[];
+  username: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
+  const uniqueRepos = Array.from(
+    new Map(
+      prs.map((pr) => [
+        pr.repo,
+        { repo: pr.repo, repoName: pr.repoName, avatar: pr.ownerAvatar },
+      ]),
+    ).values(),
+  );
+
+  const shipped = formatShippedInto(uniqueRepos.map((item) => item.repoName));
+  const hasOverflow = prs.length > MAX_VISIBLE_PRS;
+  const visiblePrs = expanded ? prs : prs.slice(0, MAX_VISIBLE_PRS);
+  const githubSearchUrl = `https://github.com/search?q=${encodeURIComponent(
+    `is:pr is:merged author:${username} -user:${username}`,
+  )}&type=pullrequests`;
+
+  return (
+    <div className="oss-board">
+      <p className="oss-summary">
+        <span className="oss-summary-title">open source</span>
+        <span className="oss-summary-slash"> / </span>
+        <span className="oss-summary-count">{prs.length} merged</span>
+      </p>
+
+      {uniqueRepos.length > 0 && (
+        <div className="oss-shipped">
+          <div className="oss-avatars" aria-hidden="true">
+            {uniqueRepos.slice(0, 10).map((item) => (
+              <Image
+                key={item.repo}
+                src={item.avatar}
+                alt=""
+                width={26}
+                height={26}
+                className="oss-avatar"
+              />
+            ))}
+          </div>
+          <p className="oss-shipped-text">
+            <span>Shipped into </span>
+            <span className="oss-shipped-names">{shipped.highlighted}</span>
+            {shipped.remainder > 0 && (
+              <span> and {shipped.remainder} more</span>
+            )}
+          </p>
+        </div>
+      )}
+
+      <div className="oss-card">
+        {visiblePrs.map((pr) => {
+          const greenBlocks = getDiffBlocks(pr.additions, pr.deletions);
+          const totalChanged = pr.additions + pr.deletions;
+          return (
+            <a
+              key={pr.url}
+              href={pr.url}
+              target="_blank"
+              rel="noreferrer"
+              title={pr.title}
+              className="oss-row"
+            >
+              <Image
+                src={pr.ownerAvatar}
+                alt={`${pr.owner} avatar`}
+                width={28}
+                height={28}
+                className="oss-row-avatar"
+              />
+              <div className="oss-row-main">
+                <p className="oss-row-title">{pr.title}</p>
+                <div className="oss-row-meta">
+                  <span className="oss-row-repo">{pr.repo}</span>
+                  <span className="oss-row-add">
+                    +{formatStatCount(pr.additions)}
+                  </span>
+                  <span className="oss-row-del">
+                    -{formatStatCount(pr.deletions)}
+                  </span>
+                  <span
+                    className="oss-diff-blocks"
+                    aria-hidden="true"
+                    title={`+${pr.additions} -${pr.deletions}`}
+                  >
+                    {DIFF_BLOCK_KEYS.map((key, idx) => {
+                      const tone =
+                        totalChanged === 0
+                          ? "empty"
+                          : idx < greenBlocks
+                            ? "add"
+                            : "del";
+                      return (
+                        <span
+                          key={key}
+                          className={`oss-diff-block oss-diff-block--${tone}`}
+                        />
+                      );
+                    })}
+                  </span>
+                </div>
+              </div>
+              <time dateTime={pr.mergedAt} className="oss-row-date">
+                {formatMergedDate(pr.mergedAt)}
+              </time>
+            </a>
+          );
+        })}
+      </div>
+
+      <div className="oss-footer">
+        {hasOverflow ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="oss-show-all"
+          >
+            {expanded ? "Show less" : `Show all ${prs.length}`}
+          </button>
+        ) : (
+          <a
+            href={githubSearchUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="oss-show-all"
+          >
+            Show all {prs.length}
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}

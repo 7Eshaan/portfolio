@@ -6,14 +6,17 @@ import { TechBrandIcon } from "./TechBrandIcon";
 
 const MAX_TECH_ICONS = 5;
 
-function getProjectStatus(project: GitHubProject): {
+function getProjectStatus(
+  project: GitHubProject,
+  fallbackDemo?: string,
+): {
   label: string;
   color: string;
 } {
   if (project.archived) {
     return { label: "Archived", color: "#888888" };
   }
-  if (project.demo) {
+  if (project.demo ?? fallbackDemo) {
     return { label: "Live", color: "#7cb87c" };
   }
   return { label: "Building", color: "#e85d20" };
@@ -74,8 +77,13 @@ export async function ProjectsSection() {
               {pinnedProjects.map((project) => {
                 const detail = overrides[project.name.toLowerCase()];
                 const title = detail?.title ?? project.name;
-                const status = detail?.status ?? getProjectStatus(project);
-                const tech = project.tech.slice(0, MAX_TECH_ICONS);
+                const status =
+                  detail?.status ?? getProjectStatus(project, detail?.demo);
+                const resolvedTech =
+                  project.tech.length > 1 || !detail?.tech
+                    ? project.tech
+                    : detail.tech;
+                const tech = resolvedTech.slice(0, MAX_TECH_ICONS);
 
                 return (
                   <a

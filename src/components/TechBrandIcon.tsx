@@ -282,7 +282,7 @@ export function TechBrandIcon({ name }: { name: string }) {
       );
     default:
       return (
-        <span className="inline-flex h-[18px] items-center rounded border border-[#333] bg-[#151515] px-1.5 font-mono text-[10px] text-[#bbb]">
+        <span className="inline-flex h-[18px] items-center rounded border border-[var(--rule)] bg-[var(--fill-tag)] px-1.5 font-mono text-[10px] text-[var(--muted-light)]">
           {name}
         </span>
       );
