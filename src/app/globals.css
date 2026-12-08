@@ -32,8 +32,9 @@
   --corner-tick-hover: #18181b;
   --preview-bg: #f1f1f3;
   --preview-border: #e4e4e7;
-  --preview-hover-bg: #ffffff;
-  --preview-hover-border: #d4d4d8;
+  --preview-hover-border: rgb(0 0 0 / 0.16);
+  --wallpaper-rest-opacity: 0;
+  --wallpaper-rest-filter: grayscale(1) brightness(0.35) contrast(1.08);
   --shot-border: rgb(0 0 0 / 0.1);
   --shot-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.16);
   --card-muted: #52525b;
@@ -83,10 +84,11 @@
   --card-border-dash-hover: #4a4a4a;
   --corner-tick: #8a8a8a;
   --corner-tick-hover: #e5e5e5;
-  --preview-bg: #161616;
+  --preview-bg: #0f0f0f;
   --preview-border: #222222;
-  --preview-hover-bg: #ffffff;
-  --preview-hover-border: #ffffff;
+  --preview-hover-border: rgb(255 255 255 / 0.22);
+  --wallpaper-rest-opacity: 0.34;
+  --wallpaper-rest-filter: grayscale(1) brightness(0.14) contrast(1.12);
   --shot-border: rgb(255 255 255 / 0.1);
   --shot-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.78);
   --card-muted: #8f8f8f;
@@ -231,7 +233,7 @@
   width: 765px;
   max-width: 100%;
   margin: 0 auto;
-  padding-bottom: 100px;
+  padding-bottom: 24px;
 }
 
 /* Navigation */
@@ -987,8 +989,28 @@
 
 .lorex-card:hover .lorex-preview,
 .lorex-card:focus-visible .lorex-preview {
-  background-color: var(--preview-hover-bg);
   border-color: var(--preview-hover-border);
+}
+
+.lorex-preview-wallpaper {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center;
+  opacity: var(--wallpaper-rest-opacity);
+  filter: var(--wallpaper-rest-filter);
+  transform: scale(1.06);
+  pointer-events: none;
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lorex-card:hover .lorex-preview-wallpaper,
+.lorex-card:focus-visible .lorex-preview-wallpaper {
+  opacity: 1;
+  filter: grayscale(0) brightness(1) contrast(1);
+  transform: scale(1);
 }
 
 .lorex-shot {
@@ -1023,8 +1045,8 @@
 
 .lorex-card:hover .lorex-shot-img,
 .lorex-card:focus-visible .lorex-shot-img {
-  border-color: rgb(0 0 0 / 0.14);
-  box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.45);
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow: 0 14px 32px -6px rgb(0 0 0 / 0.58);
 }
 
 .lorex-shot-img--contain {
@@ -1468,7 +1490,7 @@
 
 /* Contact */
 .contact-section {
-  padding-bottom: 68px;
+  padding-bottom: 42px;
   text-align: center;
 }
 
@@ -1563,6 +1585,30 @@
 .back-to-top-icon {
   width: 12px;
   height: 12px;
+}
+
+/* Footer illustration */
+.footer-illustration {
+  width: 100%;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.footer-illustration-stage {
+  position: relative;
+  width: 100%;
+}
+
+.footer-art-img {
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 10%,
+    #000 100%
+  );
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 100%);
 }
 
 /* Motion (only when user has not requested reduced motion) */
@@ -1968,5 +2014,16 @@
   .email-pill {
     font-size: 13px;
     padding: 11px 18px;
+  }
+
+  .footer-illustration {
+    margin-top: 16px;
+  }
+
+  .footer-art-img {
+    height: auto;
+    min-height: 175px;
+    object-fit: cover;
+    object-position: 32% bottom;
   }
 }

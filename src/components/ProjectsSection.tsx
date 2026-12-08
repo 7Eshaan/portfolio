@@ -74,6 +74,14 @@ export async function ProjectsSection() {
                     />
 
                     <div className="lorex-preview">
+                      <Image
+                        src="/projects/macos-wallpaper.jpg"
+                        alt=""
+                        fill
+                        sizes="(max-width: 600px) 90vw, 270px"
+                        className="lorex-preview-wallpaper"
+                        aria-hidden="true"
+                      />
                       {detail?.image ? (
                         <div className="lorex-shot">
                           <Image
