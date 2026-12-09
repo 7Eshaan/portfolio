@@ -56,7 +56,6 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Toggle dark mode"
-      title="Toggle dark mode"
       className="theme-toggle"
     >
       <svg

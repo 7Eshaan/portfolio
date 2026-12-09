@@ -2,9 +2,9 @@ import { AboutSection } from "@/components/AboutSection";
 import { BackToTop } from "@/components/BackToTop";
 import { ContactSection } from "@/components/ContactSection";
 import { ContributionsSection } from "@/components/ContributionsSection";
+import { DockNavbar } from "@/components/DockNavbar";
 import { FooterIllustration } from "@/components/FooterIllustration";
 import { Hero } from "@/components/Hero";
-import { Navbar } from "@/components/Navbar";
 import { OpenSourceSection } from "@/components/OpenSourceSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
 
@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div id="top">
       <div className="page-column">
-        <Navbar />
+        <DockNavbar />
         <Hero />
         <AboutSection />
         <ProjectsSection />
