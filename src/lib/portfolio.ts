@@ -33,7 +33,7 @@ export const portfolioData = {
   githubUsername: "7Eshaan",
   projectLimit: 4,
   seo: {
-    title: "Eshaan Dogra — Full Stack Developer",
+    title: "Eshaan Dogra — Agents & Infra",
     description:
       "Eshaan Dogra — Full Stack Developer personal portfolio featuring projects, experience, and contact details.",
   },

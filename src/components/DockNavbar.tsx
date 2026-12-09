@@ -10,7 +10,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Dock, DockIcon } from "@/components/ui/dock";
@@ -113,30 +113,80 @@ const dockLinkClassName = cn(
   "size-full rounded-full",
 );
 
+const IDLE_HIDE_MS = 1800;
+const IDLE_ARM_SCROLL_Y = 120;
+const SHOW_ZONE_Y = 96;
+
 export function DockNavbar() {
-  const [hidden, setHidden] = useState(false);
+  const [pastFooter, setPastFooter] = useState(false);
+  const [idleHidden, setIdleHidden] = useState(false);
   const reduceMotion = useReducedMotion();
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  const hidden = pastFooter || idleHidden;
 
   // Hide the dock once the contact section's top rule scrolls up under it,
-  // and bring it back when scrolling back above that line.
+  // and bring it back when scrolling back above that line. While scrolled
+  // down, also auto-hide after scrolling stops; scrolling again — or moving
+  // the pointer back up into the dock zone — brings it back.
   useEffect(() => {
     const contact = document.getElementById("contact");
     if (!contact) return;
 
     let frame = 0;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearIdleTimer = () => {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    };
+
+    const armIdleTimer = () => {
+      clearIdleTimer();
+      if (window.scrollY <= IDLE_ARM_SCROLL_Y) return;
+      idleTimer = setTimeout(() => {
+        idleTimer = null;
+        // Never hide the dock while focus is inside it (e.g. keyboard use).
+        if (
+          document.activeElement &&
+          dockRef.current?.contains(document.activeElement)
+        ) {
+          armIdleTimer();
+          return;
+        }
+        setIdleHidden(true);
+      }, IDLE_HIDE_MS);
+    };
+
     const update = () => {
       frame = 0;
       const next = contact.getBoundingClientRect().top < 84;
-      setHidden((prev) => (prev === next ? prev : next));
+      setPastFooter((prev) => (prev === next ? prev : next));
     };
+
     const onScroll = () => {
+      setIdleHidden(false);
+      armIdleTimer();
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.clientY <= SHOW_ZONE_Y) {
+        setIdleHidden(false);
+        armIdleTimer();
+      }
+    };
+
     update();
+    armIdleTimer();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+      clearIdleTimer();
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
@@ -157,6 +207,8 @@ export function DockNavbar() {
           duration: reduceMotion ? 0 : 0.35,
           ease: [0.22, 1, 0.36, 1],
         }}
+        ref={dockRef}
+        onFocusCapture={() => setIdleHidden(false)}
         style={{ pointerEvents: hidden ? "none" : "auto" }}
         className="w-fit"
         // Invisible dock must not be tabbable or reachable by AT.
