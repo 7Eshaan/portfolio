@@ -242,7 +242,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   position: relative;
 }
 
@@ -256,26 +256,6 @@
   background: var(--rule);
   transform-origin: left center;
   transform: scaleX(1);
-}
-
-.nav-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  color: var(--ink);
-}
-
-.nav-chevron {
-  width: 12px;
-  height: 12px;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .nav-right {
@@ -1882,10 +1862,6 @@
     align-items: stretch;
     justify-content: center;
     gap: 16px;
-  }
-
-  .nav-left {
-    align-self: flex-start;
   }
 
   .nav-right {
