@@ -1,24 +1,15 @@
-import Image from "next/image";
+import { Dither } from "@/components/ui/dither";
 
+// Ordered-dither aurora field (Magic UI). Colours resolve through the site's
+// theme variables, so the dots flip between light and dark automatically.
 export function FooterIllustration() {
   return (
     <div className="footer-illustration" aria-hidden="true">
-      <div className="footer-illustration-stage">
-        <Image
-          src="/footer-light.png"
-          alt=""
-          width={2048}
-          height={828}
-          unoptimized
-          className="footer-art-img block dark:hidden"
-        />
-        <Image
-          src="/footer-dark.png"
-          alt=""
-          width={2048}
-          height={828}
-          unoptimized
-          className="footer-art-img hidden dark:block"
+      <div className="footer-dither">
+        <Dither
+          pattern="aurora"
+          colors={["var(--muted)", "var(--dim)", "var(--ink)"]}
+          intensity={1.15}
         />
       </div>
     </div>
