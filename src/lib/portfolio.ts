@@ -54,6 +54,12 @@ export const portfolioData = {
     name: "Eshaan Dogra",
     rolePrefix: "Building systems that matter",
     roleHighlight: "/ Agents & Infrastructure",
+    photo: {
+      src: "/pfp.jpg",
+      alt: "Eshaan Dogra's profile picture",
+      width: 340,
+      height: 340,
+    },
     banner: {
       src: "/hero-banner.jpg",
       alt: "Illuminated night cityscape skyline",
