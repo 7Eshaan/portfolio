@@ -3,7 +3,7 @@ import { portfolioData } from "@/lib/portfolio";
 import { HeroSidebarWidgets } from "./HeroSidebarWidgets";
 
 export function Hero() {
-  const { hero, socialLinks } = portfolioData;
+  const { hero, socialLinks, about } = portfolioData;
 
   return (
     <header className="hero">
@@ -67,20 +67,21 @@ export function Hero() {
 
       <HeroSidebarWidgets />
 
-      <div className="hero-right-bottom">
-        <div className="hero-photo-wrap">
-          <div className="hero-photo-frame">
-            <Image
-              src={hero.photo.src}
-              alt={hero.photo.alt}
-              width={hero.photo.width}
-              height={hero.photo.height}
-              data-img="0"
-              priority
-            />
-          </div>
+      <section
+        id="about"
+        className="hero-right-bottom hero-about"
+        aria-labelledby="hero-about-label"
+      >
+        <p className="hero-about-label" id="hero-about-label">
+          <span className="hero-about-mark" aria-hidden="true" />
+          <span>{about.label}</span>
+        </p>
+        <div className="hero-about-copy">
+          {about.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
-      </div>
+      </section>
     </header>
   );
 }

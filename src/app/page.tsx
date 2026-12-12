@@ -1,4 +1,3 @@
-import { AboutSection } from "@/components/AboutSection";
 import { BackToTop } from "@/components/BackToTop";
 import { ContactSection } from "@/components/ContactSection";
 import { ContributionsSection } from "@/components/ContributionsSection";
@@ -16,7 +15,6 @@ export default function Home() {
       <div className="page-column">
         <DockNavbar />
         <Hero />
-        <AboutSection />
         <ProjectsSection />
         <ContributionsSection />
         <OpenSourceSection />
