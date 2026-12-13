@@ -652,6 +652,12 @@ const FALLBACK_MERGED_PRS: Array<{
   mergedAt: string;
 }> = [
   {
+    title: "fix(cleaner): open on the start page again after a finished clean",
+    url: "https://github.com/vorssaint/vorssaint-utils/pull/4681",
+    repo: "vorssaint/vorssaint-utils",
+    mergedAt: "2026-12-13T07:34:42Z",
+  },
+  {
     title:
       "fix(config): keep the ACL and extended attributes of config.yaml on macOS",
     url: "https://github.com/version-fox/vfox/pull/890",
