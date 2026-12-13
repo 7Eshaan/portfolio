@@ -180,8 +180,8 @@ export const portfolioData = {
     } satisfies Record<string, ProjectMediaConfig>,
   },
   contact: {
-    headingLine1: "Let's build something",
-    headingLine2: "awesome together",
+    headingLine1: "Say hi —",
+    headingLine2: "my inbox is open",
     email: "eshaandogra7@gmail.com",
     copyright: "© 2026 Eshaan Dogra",
   },
