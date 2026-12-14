@@ -32,8 +32,6 @@ export function ContributionGraph({
     <div className="contrib-board">
       <div className="contrib-header">
         <p className="contrib-summary">
-          <span className="contrib-summary-title">contributions</span>
-          <span className="contrib-summary-slash"> / </span>
           <span className="contrib-summary-count">
             {calendar.total.toLocaleString("en-US")} in the last year
           </span>

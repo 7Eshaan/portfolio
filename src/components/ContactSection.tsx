@@ -33,66 +33,72 @@ export function ContactSection() {
 
   return (
     <RevealSection id="contact" className="contact-section">
-      <div className="contact-inner">
-        <h2 className="contact-heading">
-          {contact.headingLine1}
-          <br />
-          {contact.headingLine2}
-        </h2>
-
-        <button
-          type="button"
-          className="email-pill"
-          id="copy-email-btn"
-          onClick={handleCopy}
-          aria-label={`Copy email address ${contact.email}`}
-        >
-          <span>{contact.email}</span>
-          <span className="email-copy-icon" id="copy-icon" aria-hidden="true">
-            {copied ? (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-            )}
-          </span>
-        </button>
-
-        <div className="contact-socials">
-          {socialLinks.map((social) => (
-            <a
-              key={social.label}
-              href={social.href}
-              target="_blank"
-              rel="noreferrer"
-              className="social-link"
-            >
-              {social.label}
-            </a>
-          ))}
+      <div className="section-grid">
+        <div className="section-gutter">
+          <h2 className="section-label">{contact.label}</h2>
         </div>
 
-        <p className="copyright">{contact.copyright}</p>
+        <div className="section-body">
+          <h3 className="contact-heading">{contact.heading}</h3>
+
+          <div className="contact-actions">
+            <button
+              type="button"
+              className="email-pill"
+              id="copy-email-btn"
+              onClick={handleCopy}
+              aria-label={`Copy email address ${contact.email}`}
+            >
+              <span>{copied ? "Copied to clipboard" : contact.email}</span>
+              <span
+                className="email-copy-icon"
+                id="copy-icon"
+                aria-hidden="true"
+              >
+                {copied ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </span>
+            </button>
+
+            <div className="contact-socials">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="social-link"
+                >
+                  {social.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </RevealSection>
   );

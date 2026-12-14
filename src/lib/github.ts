@@ -12,6 +12,8 @@ export interface GitHubProject {
   tech: string[];
   archived: boolean;
   pushedAt: string | null;
+  readmeImage: string | null;
+  readmeImageAlt: string | null;
 }
 
 interface BaseProject {
@@ -223,6 +225,224 @@ async function fromRestApi(username: string): Promise<BaseProject[]> {
     });
 }
 
+const BADGE_URL_PATTERNS = [
+  "img.shields.io",
+  "shields.io",
+  "badgen.net",
+  "codecov.io",
+  "coveralls.io",
+  "travis-ci.",
+  "circleci.com",
+  "david-dm.org",
+  "snyk.io",
+  "sonarcloud.io",
+  "komarev.com",
+  "star-history.com",
+  "contrib.rocks",
+  "vercel.com/button",
+  "/actions/workflows/",
+  "badge.svg",
+] as const;
+
+async function fetchReadmeMarkdown(
+  owner: string,
+  repo: string,
+): Promise<string | null> {
+  for (const filename of ["README.md", "readme.md"]) {
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${filename}`,
+        {
+          headers: HEADERS,
+          next: { revalidate: REVALIDATE_SECONDS },
+        },
+      );
+      if (res.ok) return await res.text();
+    } catch {
+      // try next filename casing
+    }
+  }
+  return null;
+}
+
+function normalizeReadmeImageUrl(
+  rawUrl: string,
+  owner: string,
+  repo: string,
+): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /^data:/i.test(trimmed)) return null;
+
+  const blobMatch = trimmed.match(
+    /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i,
+  );
+  if (blobMatch) {
+    return `https://raw.githubusercontent.com/${blobMatch[1]}/${blobMatch[2]}/${blobMatch[3]}/${blobMatch[4]}`;
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+  const cleanPath = trimmed.replace(/^\.?\//, "").replace(/^\/+/, "");
+  return `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${cleanPath}`;
+}
+
+function isNonShowcaseImage(
+  rawUrl: string,
+  width: number | null,
+  height: number | null,
+): boolean {
+  const lower = rawUrl.toLowerCase();
+  if (BADGE_URL_PATTERNS.some((pattern) => lower.includes(pattern))) {
+    return true;
+  }
+  if ((width !== null && width < 160) || (height !== null && height < 160)) {
+    return true;
+  }
+  return /(^|\/)(icons?|favicon)s?\//i.test(rawUrl);
+}
+
+function parseNumericAttr(attrs: string, name: string): number | null {
+  const match = attrs.match(
+    new RegExp(`\\b${name}\\s*=\\s*(?:"(\\d+)"|'(\\d+)'|(\\d+))`, "i"),
+  );
+  const raw = match?.[1] ?? match?.[2] ?? match?.[3];
+  if (!raw) return null;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : null;
+}
+
+function extractReadmeImage(
+  markdown: string,
+  owner: string,
+  repo: string,
+): { src: string; alt: string | null } | null {
+  const stripped = markdown
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/~~~[\s\S]*?~~~/g, "");
+
+  interface ImageCandidate {
+    index: number;
+    rawUrl: string;
+    alt: string;
+    width: number | null;
+    height: number | null;
+  }
+
+  const candidates: ImageCandidate[] = [];
+
+  for (const match of stripped.matchAll(
+    /!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,
+  )) {
+    candidates.push({
+      index: match.index ?? 0,
+      rawUrl: match[2],
+      alt: match[1],
+      width: null,
+      height: null,
+    });
+  }
+
+  for (const match of stripped.matchAll(/<img\b([^>]*)>/gi)) {
+    const attrs = match[1];
+    const srcMatch = attrs.match(/\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
+    const rawUrl = srcMatch?.[1] ?? srcMatch?.[2];
+    if (!rawUrl) continue;
+
+    const altMatch = attrs.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    candidates.push({
+      index: match.index ?? 0,
+      rawUrl,
+      alt: altMatch?.[1] ?? altMatch?.[2] ?? "",
+      width: parseNumericAttr(attrs, "width"),
+      height: parseNumericAttr(attrs, "height"),
+    });
+  }
+
+  candidates.sort((a, b) => a.index - b.index);
+
+  for (const candidate of candidates) {
+    if (
+      isNonShowcaseImage(candidate.rawUrl, candidate.width, candidate.height)
+    ) {
+      continue;
+    }
+    const resolved = normalizeReadmeImageUrl(candidate.rawUrl, owner, repo);
+    if (!resolved) continue;
+    const alt = candidate.alt ? cleanText(candidate.alt) : "";
+    return { src: resolved, alt: alt || null };
+  }
+
+  return null;
+}
+
+function cleanMarkdownInline(text: string): string {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/[*_]{1,3}([^*_]+)[*_]{1,3}/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractReadmeSummary(markdown: string): string | null {
+  const withoutBlocks = markdown
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/~~~[\s\S]*?~~~/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+
+  const paragraphs: string[] = [];
+  let current: string[] = [];
+
+  const flush = () => {
+    if (current.length > 0) {
+      paragraphs.push(current.join(" "));
+      current = [];
+    }
+  };
+
+  for (const rawLine of withoutBlocks.split("\n")) {
+    const line = rawLine.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    if (
+      /^#{1,6}\s/.test(line) ||
+      /^[-*_]{3,}$/.test(line) ||
+      /^>/.test(line) ||
+      /^\|/.test(line) ||
+      /^([-*+]|\d+\.)\s/.test(line) ||
+      /^(\[!\[|!\[|<img\b|<a\b[^>]*>\s*<img\b|<\/?[a-z])/i.test(line)
+    ) {
+      flush();
+      continue;
+    }
+    current.push(line);
+  }
+  flush();
+
+  for (const paragraph of paragraphs) {
+    const cleaned = cleanMarkdownInline(paragraph);
+    if (cleaned.length >= 25) return cleaned;
+  }
+
+  return null;
+}
+
+function resolveProjectDescription(
+  rawDescription: string,
+  projectName: string,
+  readme: string | null,
+): string {
+  const trimmed = rawDescription.trim();
+  const isTrivial =
+    !trimmed || trimmed.toLowerCase() === projectName.toLowerCase();
+  if (!isTrivial) return trimmed;
+  return (readme ? extractReadmeSummary(readme) : null) ?? trimmed;
+}
+
 async function withDetails(project: BaseProject): Promise<GitHubProject> {
   if (
     project.tech &&
@@ -230,11 +450,20 @@ async function withDetails(project: BaseProject): Promise<GitHubProject> {
     project.demo !== undefined &&
     project.archived !== undefined
   ) {
+    const readme = await fetchReadmeMarkdown(project.owner, project.name);
+    const readmeMedia = readme
+      ? extractReadmeImage(readme, project.owner, project.name)
+      : null;
+
     return {
       name: project.name,
       owner: project.owner,
       url: project.url,
-      description: project.description,
+      description: resolveProjectDescription(
+        project.description,
+        project.name,
+        readme,
+      ),
       stars: project.stars,
       forks: project.forks,
       language: project.language,
@@ -242,6 +471,8 @@ async function withDetails(project: BaseProject): Promise<GitHubProject> {
       tech: project.tech,
       archived: project.archived,
       pushedAt: project.pushedAt ?? null,
+      readmeImage: readmeMedia?.src ?? null,
+      readmeImageAlt: readmeMedia?.alt ?? null,
     };
   }
 
@@ -256,10 +487,15 @@ async function withDetails(project: BaseProject): Promise<GitHubProject> {
     pushed_at?: string | null;
   }
 
-  const [repo, languages] = await Promise.all([
+  const [repo, languages, readme] = await Promise.all([
     fetchJson<RepoDetail>(api),
     fetchJson<Record<string, number>>(`${api}/languages`),
+    fetchReadmeMarkdown(project.owner, project.name),
   ]);
+
+  const readmeMedia = readme
+    ? extractReadmeImage(readme, project.owner, project.name)
+    : null;
 
   const demoUrl = repo?.homepage?.trim() ?? project.demo?.trim();
   const demo = demoUrl && /^https?:\/\//.test(demoUrl) ? demoUrl : null;
@@ -280,7 +516,11 @@ async function withDetails(project: BaseProject): Promise<GitHubProject> {
     name: project.name,
     owner: project.owner,
     url: project.url,
-    description: repo?.description ?? project.description,
+    description: resolveProjectDescription(
+      repo?.description ?? project.description,
+      project.name,
+      readme,
+    ),
     stars:
       typeof repo?.stargazers_count === "number"
         ? repo.stargazers_count
@@ -297,6 +537,8 @@ async function withDetails(project: BaseProject): Promise<GitHubProject> {
           : [],
     archived: repo?.archived ?? project.archived ?? false,
     pushedAt: repo?.pushed_at ?? project.pushedAt ?? null,
+    readmeImage: readmeMedia?.src ?? null,
+    readmeImageAlt: readmeMedia?.alt ?? null,
   };
 }
 
@@ -336,7 +578,7 @@ export function getPinnedProjects(
 ): Promise<GitHubProject[]> {
   return unstable_cache(
     () => fetchPinnedProjects(username, limit),
-    ["github-pinned-projects", username, String(limit)],
+    ["github-pinned-projects-v2", username, String(limit)],
     { revalidate: REVALIDATE_SECONDS },
   )();
 }
