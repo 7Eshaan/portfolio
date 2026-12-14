@@ -280,6 +280,22 @@ export function TechBrandIcon({ name }: { name: string }) {
           </text>
         </svg>
       );
+    case "Swift":
+      return (
+        <svg
+          width={18}
+          height={18}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="shrink-0"
+        >
+          <rect width="24" height="24" rx="5" fill="#F05138" />
+          <path
+            d="M17.9 15.1c.6 1 .2 2.4-.5 3.1.1-.6 0-1.1-.4-1.5-.8-.8-2.3-.5-3.6.2-1.8 1-4.3.7-6.3-.6-2-1.3-3.2-3.3-3.5-5.3 1.4 1.3 3.2 2.2 5.1 2.4-1.6-1.3-3-3-3.9-4.9 1.6 1.1 3.3 2.1 5 2.7-1.1-1.3-2-2.8-2.6-4.4 1.8 1.5 3.8 2.8 5.9 3.6 1.1-2 .6-4.4-.9-6 2.7 1.3 4.6 4.1 4.6 7.3 0 1.3-.3 2.5-.9 3.4z"
+            fill="#fff"
+          />
+        </svg>
+      );
     default:
       return (
         <span className="inline-flex h-[18px] items-center rounded border border-[var(--rule)] bg-[var(--fill-tag)] px-1.5 font-mono text-[10px] text-[var(--muted-light)]">

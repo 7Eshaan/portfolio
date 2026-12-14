@@ -20,7 +20,7 @@ export interface ProjectMediaConfig {
   title?: string;
   demo?: string;
   tech?: readonly string[];
-  image: {
+  image?: {
     src: string;
     width: number;
     height: number;
@@ -135,7 +135,6 @@ export const portfolioData = {
   },
   projects: {
     label: "PROJECTS",
-    heading: "Collaboration fuels my creativity",
     details: {
       plewtus: {
         demo: "https://plewtus.vercel.app",
@@ -166,6 +165,9 @@ export const portfolioData = {
           alt: "Tabnaut browser agent extension screenshot",
         },
       },
+      tew: {
+        tech: ["Swift"],
+      },
       "job-application-tracker": {
         title: "Job Tracker",
         demo: "https://job-application-tracker-ecru.vercel.app",
@@ -180,8 +182,8 @@ export const portfolioData = {
     } satisfies Record<string, ProjectMediaConfig>,
   },
   contact: {
-    headingLine1: "Say hi —",
-    headingLine2: "my inbox is open",
+    label: "CONTACT",
+    heading: "Say hi.",
     email: "eshaandogra7@gmail.com",
     copyright: "© 2026 Eshaan Dogra",
   },

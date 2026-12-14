@@ -1,4 +1,3 @@
-import { BackToTop } from "@/components/BackToTop";
 import { ContactSection } from "@/components/ContactSection";
 import { ContributionsSection } from "@/components/ContributionsSection";
 import { DockNavbar } from "@/components/DockNavbar";
@@ -19,7 +18,6 @@ export default function Home() {
         <ContributionsSection />
         <OpenSourceSection />
         <ContactSection />
-        <BackToTop />
       </div>
       <FooterIllustration />
     </div>

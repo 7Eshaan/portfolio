@@ -1,10 +1,8 @@
-import Image from "next/image";
+import { ArrowUpRightIcon, StarIcon } from "lucide-react";
 import { getPinnedProjects } from "@/lib/github";
 import { type ProjectMediaConfig, portfolioData } from "@/lib/portfolio";
+import { ProjectMarkIcon } from "./ProjectMarkIcon";
 import { RevealSection } from "./RevealSection";
-import { TechBrandIcon } from "./TechBrandIcon";
-
-const MAX_TECH_ICONS = 5;
 
 export async function ProjectsSection() {
   const {
@@ -22,10 +20,8 @@ export async function ProjectsSection() {
           <h2 className="section-label">{projectsConfig.label}</h2>
         </div>
         <div className="section-body">
-          <h3 className="section-heading">{projectsConfig.heading}</h3>
-
           {pinnedProjects.length === 0 ? (
-            <p className="mt-8 text-[15px] text-muted-light">
+            <p className="pt-1 text-[14px] text-muted-light">
               Unable to load pinned repositories right now —{" "}
               <a
                 href={`https://github.com/${githubUsername}`}
@@ -38,15 +34,12 @@ export async function ProjectsSection() {
               .
             </p>
           ) : (
-            <div className="projects-grid">
+            <div className="projects-bento-grid">
               {pinnedProjects.map((project) => {
                 const detail = overrides[project.name.toLowerCase()];
                 const title = detail?.title ?? project.name;
-                const resolvedTech =
-                  project.tech.length > 1 || !detail?.tech
-                    ? project.tech
-                    : detail.tech;
-                const tech = resolvedTech.slice(0, MAX_TECH_ICONS);
+                const primaryLang =
+                  project.language ?? detail?.tech?.[0] ?? null;
 
                 return (
                   <a
@@ -54,81 +47,65 @@ export async function ProjectsSection() {
                     href={project.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="lorex-card"
+                    className="project-bento-card"
                   >
-                    <span
-                      className="corner-tick corner-tick--tl"
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="corner-tick corner-tick--tr"
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="corner-tick corner-tick--bl"
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="corner-tick corner-tick--br"
-                      aria-hidden="true"
-                    />
-
-                    <div className="lorex-preview">
-                      <Image
-                        src="/projects/macos-wallpaper.jpg"
-                        alt=""
-                        fill
-                        sizes="(max-width: 600px) 90vw, 270px"
-                        className="lorex-preview-wallpaper"
-                        aria-hidden="true"
+                    <svg className="project-bento-border" aria-hidden="true">
+                      <rect
+                        className="project-bento-dash"
+                        x="0"
+                        y="0"
+                        width="100%"
+                        height="100%"
+                        rx="14"
+                        ry="14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeDasharray="18 11"
                       />
-                      {detail?.image ? (
-                        <div className="lorex-shot">
-                          <Image
-                            src={detail.image.src}
-                            alt={detail.image.alt}
-                            width={detail.image.width}
-                            height={detail.image.height}
-                            sizes="(max-width: 600px) 86vw, 240px"
-                            className={
-                              detail.image.contain
-                                ? "lorex-shot-img lorex-shot-img--contain"
-                                : "lorex-shot-img"
-                            }
-                          />
-                        </div>
-                      ) : (
-                        <div className="lorex-shot lorex-shot--empty">
-                          <span>{title}</span>
-                        </div>
-                      )}
+                      <rect
+                        className="project-bento-loop"
+                        x="0"
+                        y="0"
+                        width="100%"
+                        height="100%"
+                        rx="14"
+                        ry="14"
+                        fill="none"
+                        pathLength={100}
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeDasharray="101"
+                      />
+                    </svg>
+                    <div className="project-bento-top">
+                      <ProjectMarkIcon
+                        name={project.name}
+                        title={title}
+                        language={primaryLang}
+                      />
+                      <div className="project-bento-meta">
+                        {project.stars > 0 && (
+                          <span className="project-bento-stars">
+                            <StarIcon
+                              className="project-bento-star-icon"
+                              aria-hidden="true"
+                            />
+                            <span>{project.stars.toLocaleString("en-US")}</span>
+                            <span className="sr-only">stars</span>
+                          </span>
+                        )}
+                        <ArrowUpRightIcon
+                          className="project-bento-arrow"
+                          aria-hidden="true"
+                        />
+                      </div>
                     </div>
 
-                    <div className="lorex-header">
-                      <h4 className="lorex-title">{title}</h4>
-                    </div>
-
-                    <p className="lorex-desc">
+                    <h3 className="project-bento-title">{title}</h3>
+                    <p className="project-bento-desc">
                       {project.description || "No description provided."}
                     </p>
-
-                    {tech.length > 0 && (
-                      <ul
-                        className="lorex-tech list-none"
-                        aria-label="Technologies"
-                      >
-                        {tech.map((lang) => (
-                          <li
-                            key={lang}
-                            title={lang}
-                            className="lorex-tech-item"
-                          >
-                            <TechBrandIcon name={lang} />
-                            <span className="sr-only">{lang}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
                   </a>
                 );
               })}
