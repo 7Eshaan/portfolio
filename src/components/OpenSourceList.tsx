@@ -1,7 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MergedPullRequest } from "@/lib/github";
 
 const MAX_VISIBLE_PRS = 5;
@@ -63,6 +64,34 @@ export function OpenSourceList({
   username: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [hoveredUrl, setHoveredUrl] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion() ?? false;
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    const handlePointerLeave = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") {
+        setHoveredUrl(null);
+      }
+    };
+
+    const handleFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (!next || !el.contains(next)) {
+        setHoveredUrl(null);
+      }
+    };
+
+    el.addEventListener("pointerleave", handlePointerLeave);
+    el.addEventListener("focusout", handleFocusOut);
+    return () => {
+      el.removeEventListener("pointerleave", handlePointerLeave);
+      el.removeEventListener("focusout", handleFocusOut);
+    };
+  }, []);
 
   const uniqueRepos = Array.from(
     new Map(
@@ -82,12 +111,6 @@ export function OpenSourceList({
 
   return (
     <div className="oss-board">
-      <p className="oss-summary">
-        <span className="oss-summary-title">open source</span>
-        <span className="oss-summary-slash"> / </span>
-        <span className="oss-summary-count">{prs.length} merged</span>
-      </p>
-
       {uniqueRepos.length > 0 && (
         <div className="oss-shipped">
           <div className="oss-avatars" aria-hidden="true">
@@ -112,10 +135,11 @@ export function OpenSourceList({
         </div>
       )}
 
-      <div className="oss-card">
+      <div ref={cardRef} className="oss-card">
         {visiblePrs.map((pr) => {
           const greenBlocks = getDiffBlocks(pr.additions, pr.deletions);
           const totalChanged = pr.additions + pr.deletions;
+          const isActive = hoveredUrl === pr.url;
           return (
             <a
               key={pr.url}
@@ -123,8 +147,40 @@ export function OpenSourceList({
               target="_blank"
               rel="noreferrer"
               title={pr.title}
+              data-active={isActive ? "true" : "false"}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") {
+                  setHoveredUrl(pr.url);
+                }
+              }}
+              onFocus={() => setHoveredUrl(pr.url)}
               className="oss-row"
             >
+              <AnimatePresence>
+                {isActive && (
+                  <motion.span
+                    layoutId="oss-row-pill"
+                    className="oss-row-pill"
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0.08 }
+                        : {
+                            layout: {
+                              type: "spring",
+                              stiffness: 460,
+                              damping: 36,
+                              mass: 0.65,
+                            },
+                            opacity: { duration: 0.14 },
+                          }
+                    }
+                  />
+                )}
+              </AnimatePresence>
               <Image
                 src={pr.ownerAvatar}
                 alt={`${pr.owner} avatar`}
@@ -179,7 +235,7 @@ export function OpenSourceList({
             onClick={() => setExpanded((prev) => !prev)}
             className="oss-show-all"
           >
-            {expanded ? "Show less" : `Show all ${prs.length}`}
+            {expanded ? "Show less" : "Show all"}
           </button>
         ) : (
           <a
@@ -188,7 +244,7 @@ export function OpenSourceList({
             rel="noreferrer"
             className="oss-show-all"
           >
-            Show all {prs.length}
+            View on GitHub
           </a>
         )}
       </div>
