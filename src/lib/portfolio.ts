@@ -3,9 +3,17 @@ export interface NavLink {
   href: string;
 }
 
+export interface SocialPreview {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface SocialLink {
   label: string;
   href: string;
+  preview?: SocialPreview;
 }
 
 export interface SoftwareApp {
@@ -14,6 +22,13 @@ export interface SoftwareApp {
   icon: string;
   url: string;
   fullBleed?: boolean;
+}
+
+export interface FavoriteGame {
+  title: string;
+  studio: string;
+  image: string;
+  alt: string;
 }
 
 export interface ProjectMediaConfig {
@@ -44,9 +59,36 @@ export const portfolioData = {
     { label: "CONTACT", href: "#contact" },
   ] satisfies readonly NavLink[],
   socialLinks: [
-    { label: "Twitter / X", href: "https://x.com/eshawwn" },
-    { label: "Github", href: "https://github.com/7Eshaan" },
-    { label: "Linkedin", href: "https://www.linkedin.com/in/eshaan-dogra" },
+    {
+      label: "Twitter / X",
+      href: "https://x.com/eshawwn",
+      preview: {
+        src: "/socials/x.jpg",
+        width: 1024,
+        height: 803,
+        alt: "Eshaan's X profile preview",
+      },
+    },
+    {
+      label: "Github",
+      href: "https://github.com/7Eshaan",
+      preview: {
+        src: "/socials/github.jpg",
+        width: 1024,
+        height: 585,
+        alt: "Eshaan's GitHub profile preview",
+      },
+    },
+    {
+      label: "Linkedin",
+      href: "https://www.linkedin.com/in/eshaan-dogra",
+      preview: {
+        src: "/socials/linkedin.jpg",
+        width: 1024,
+        height: 616,
+        alt: "Eshaan's LinkedIn profile preview",
+      },
+    },
   ] satisfies readonly SocialLink[],
   hero: {
     greeting: "Sup 🤙",
@@ -180,6 +222,35 @@ export const portfolioData = {
         },
       },
     } satisfies Record<string, ProjectMediaConfig>,
+  },
+  games: {
+    label: "FAVOURITE GAMES",
+    items: [
+      {
+        title: "Cyberpunk 2077",
+        studio: "CD PROJEKT RED",
+        image: "/games/cyberpunk.jpg",
+        alt: "Cyberpunk 2077 official poster",
+      },
+      {
+        title: "The Walking Dead",
+        studio: "Telltale Games",
+        image: "/games/the-walking-dead.jpg",
+        alt: "The Walking Dead by Telltale official poster",
+      },
+      {
+        title: "Counter-Strike 2",
+        studio: "Valve",
+        image: "/games/cs2.jpg",
+        alt: "Counter-Strike 2 official poster",
+      },
+      {
+        title: "Minecraft",
+        studio: "Mojang Studios",
+        image: "/games/minecraft.jpg",
+        alt: "Minecraft official poster",
+      },
+    ] satisfies readonly FavoriteGame[],
   },
   contact: {
     label: "CONTACT",

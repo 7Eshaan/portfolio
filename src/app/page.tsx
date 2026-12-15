@@ -1,6 +1,7 @@
 import { ContactSection } from "@/components/ContactSection";
 import { ContributionsSection } from "@/components/ContributionsSection";
 import { DockNavbar } from "@/components/DockNavbar";
+import { FavouriteGamesSection } from "@/components/FavouriteGamesSection";
 import { FooterIllustration } from "@/components/FooterIllustration";
 import { Hero } from "@/components/Hero";
 import { OpenSourceSection } from "@/components/OpenSourceSection";
@@ -17,6 +18,7 @@ export default function Home() {
         <ProjectsSection />
         <ContributionsSection />
         <OpenSourceSection />
+        <FavouriteGamesSection />
         <ContactSection />
       </div>
       <FooterIllustration />
