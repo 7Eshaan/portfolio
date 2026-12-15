@@ -3,17 +3,9 @@ export interface NavLink {
   href: string;
 }
 
-export interface SocialPreview {
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-}
-
 export interface SocialLink {
   label: string;
   href: string;
-  preview?: SocialPreview;
 }
 
 export interface SoftwareApp {
@@ -29,6 +21,23 @@ export interface FavoriteGame {
   studio: string;
   image: string;
   alt: string;
+}
+
+export type TechStackCategory = "Languages" | "Backend" | "Interface" | "Infra";
+
+export interface TechStackLayer {
+  id: TechStackCategory;
+  code: string;
+  label: string;
+}
+
+export interface TechStackItem {
+  name: string;
+  category: TechStackCategory;
+  color: string;
+  role: string;
+  projects?: readonly string[];
+  connects: readonly string[];
 }
 
 export interface ProjectMediaConfig {
@@ -62,32 +71,14 @@ export const portfolioData = {
     {
       label: "Twitter / X",
       href: "https://x.com/eshawwn",
-      preview: {
-        src: "/socials/x.jpg",
-        width: 1024,
-        height: 803,
-        alt: "Eshaan's X profile preview",
-      },
     },
     {
       label: "Github",
       href: "https://github.com/7Eshaan",
-      preview: {
-        src: "/socials/github.jpg",
-        width: 1024,
-        height: 585,
-        alt: "Eshaan's GitHub profile preview",
-      },
     },
     {
       label: "Linkedin",
       href: "https://www.linkedin.com/in/eshaan-dogra",
-      preview: {
-        src: "/socials/linkedin.jpg",
-        width: 1024,
-        height: 616,
-        alt: "Eshaan's LinkedIn profile preview",
-      },
     },
   ] satisfies readonly SocialLink[],
   hero: {
@@ -222,6 +213,241 @@ export const portfolioData = {
         },
       },
     } satisfies Record<string, ProjectMediaConfig>,
+  },
+  techStack: {
+    label: "TECH STACK",
+    layers: [
+      { id: "Interface", code: "01", label: "INTERFACE" },
+      { id: "Languages", code: "02", label: "LANGUAGES" },
+      { id: "Backend", code: "03", label: "BACKEND & DATA" },
+      { id: "Infra", code: "04", label: "INFRA" },
+    ] satisfies readonly TechStackLayer[],
+    items: [
+      {
+        name: "Go",
+        category: "Languages",
+        color: "#00ADD8",
+        role: "Daemons, CLIs & search infra",
+        projects: ["Plewtus", "Denco", "vfox", "gitea"],
+        connects: ["MCP", "PostgreSQL", "Redis", "Docker", "Git", "Postman"],
+      },
+      {
+        name: "Rust",
+        category: "Languages",
+        color: "#DEA584",
+        role: "Local native desktop & systems",
+        projects: ["Kakusu"],
+        connects: ["GPUI", "Docker", "Git"],
+      },
+      {
+        name: "Java",
+        category: "Languages",
+        color: "#ED8B00",
+        role: "Backend services & DSA",
+        connects: [
+          "Spring Boot",
+          "PostgreSQL",
+          "Redis",
+          "MongoDB",
+          "Docker",
+          "Git",
+          "Postman",
+        ],
+      },
+      {
+        name: "TypeScript",
+        category: "Languages",
+        color: "#3178C6",
+        role: "Full-stack web & extensions",
+        projects: ["Tabnaut", "Plewtus", "Portfolio"],
+        connects: [
+          "Next.js",
+          "React",
+          "Tailwind CSS",
+          "Svelte",
+          "Node.js",
+          "MCP",
+          "Git",
+        ],
+      },
+      {
+        name: "Python",
+        category: "Languages",
+        color: "#3776AB",
+        role: "AI workflows & scripting",
+        connects: ["MCP", "PostgreSQL", "Redis", "Docker", "Postman"],
+      },
+      {
+        name: "C++",
+        category: "Languages",
+        color: "#659AD2",
+        role: "Low-level & systems code",
+        connects: ["Git"],
+      },
+      {
+        name: "Swift",
+        category: "Languages",
+        color: "#F05138",
+        role: "Native macOS apps",
+        projects: ["Tew"],
+        connects: ["Git"],
+      },
+      {
+        name: "Spring Boot",
+        category: "Backend",
+        color: "#6DB33F",
+        role: "Production Java REST APIs",
+        connects: [
+          "Java",
+          "PostgreSQL",
+          "Redis",
+          "MongoDB",
+          "Docker",
+          "Postman",
+        ],
+      },
+      {
+        name: "Node.js",
+        category: "Backend",
+        color: "#5FA04E",
+        role: "JS runtimes & build tooling",
+        connects: [
+          "TypeScript",
+          "Next.js",
+          "React",
+          "MongoDB",
+          "Redis",
+          "Docker",
+          "Postman",
+        ],
+      },
+      {
+        name: "MCP",
+        category: "Backend",
+        color: "#A78BFA",
+        role: "Agent tool & context protocols",
+        projects: ["Plewtus"],
+        connects: [
+          "Go",
+          "TypeScript",
+          "Python",
+          "Next.js",
+          "Docker",
+          "Postman",
+        ],
+      },
+      {
+        name: "PostgreSQL",
+        category: "Backend",
+        color: "#4169E1",
+        role: "Relational storage & indexing",
+        connects: ["Go", "Java", "Spring Boot", "Python", "Docker"],
+      },
+      {
+        name: "Redis",
+        category: "Backend",
+        color: "#DC382D",
+        role: "In-memory caching & queues",
+        connects: ["Go", "Java", "Spring Boot", "Node.js", "Python", "Docker"],
+      },
+      {
+        name: "MongoDB",
+        category: "Backend",
+        color: "#47A248",
+        role: "Document data modeling",
+        connects: ["Java", "Spring Boot", "Node.js", "Docker"],
+      },
+      {
+        name: "Next.js",
+        category: "Interface",
+        color: "var(--ink)",
+        role: "App Router & SSR apps",
+        projects: ["Plewtus", "Portfolio"],
+        connects: [
+          "React",
+          "Tailwind CSS",
+          "TypeScript",
+          "Node.js",
+          "MCP",
+          "Docker",
+        ],
+      },
+      {
+        name: "React",
+        category: "Interface",
+        color: "#61DAFB",
+        role: "Interactive component UIs",
+        projects: ["Plewtus", "Portfolio"],
+        connects: ["Next.js", "Tailwind CSS", "TypeScript", "Node.js"],
+      },
+      {
+        name: "Tailwind CSS",
+        category: "Interface",
+        color: "#38BDF8",
+        role: "Design tokens & utility CSS",
+        projects: ["Portfolio"],
+        connects: ["Next.js", "React", "Svelte", "TypeScript"],
+      },
+      {
+        name: "Svelte",
+        category: "Interface",
+        color: "#FF3E00",
+        role: "Lightweight extension UI",
+        projects: ["Tabnaut"],
+        connects: ["TypeScript", "Tailwind CSS", "Git"],
+      },
+      {
+        name: "GPUI",
+        category: "Interface",
+        color: "#F59E0B",
+        role: "GPU-accelerated Rust UI",
+        projects: ["Kakusu"],
+        connects: ["Rust", "Git"],
+      },
+      {
+        name: "Docker",
+        category: "Infra",
+        color: "#2496ED",
+        role: "Reproducible container builds",
+        projects: ["Plewtus"],
+        connects: [
+          "Go",
+          "Rust",
+          "Java",
+          "Spring Boot",
+          "Node.js",
+          "MCP",
+          "PostgreSQL",
+          "Redis",
+          "MongoDB",
+          "Next.js",
+        ],
+      },
+      {
+        name: "Git",
+        category: "Infra",
+        color: "#F05032",
+        role: "Version control & upstream PRs",
+        projects: ["vfox", "gitea"],
+        connects: [
+          "Go",
+          "Rust",
+          "TypeScript",
+          "Java",
+          "C++",
+          "Swift",
+          "Svelte",
+          "GPUI",
+        ],
+      },
+      {
+        name: "Postman",
+        category: "Infra",
+        color: "#FF6C37",
+        role: "API inspection & testing",
+        connects: ["Go", "Java", "Spring Boot", "Node.js", "MCP", "Python"],
+      },
+    ] satisfies readonly TechStackItem[],
   },
   games: {
     label: "FAVOURITE GAMES",

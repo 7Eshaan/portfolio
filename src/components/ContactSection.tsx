@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { portfolioData } from "@/lib/portfolio";
 import { RevealSection } from "./RevealSection";
-import { SocialLinkPreview } from "./SocialLinkPreview";
 
 export function ContactSection() {
   const { contact, socialLinks } = portfolioData;
@@ -87,7 +86,15 @@ export function ContactSection() {
 
             <div className="contact-socials">
               {socialLinks.map((social) => (
-                <SocialLinkPreview key={social.label} social={social} />
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="social-link"
+                >
+                  {social.label}
+                </a>
               ))}
             </div>
           </div>

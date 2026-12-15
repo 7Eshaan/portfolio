@@ -6,6 +6,7 @@ import { FooterIllustration } from "@/components/FooterIllustration";
 import { Hero } from "@/components/Hero";
 import { OpenSourceSection } from "@/components/OpenSourceSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
+import { TechStackSection } from "@/components/TechStackSection";
 
 export const revalidate = 3600;
 
@@ -16,6 +17,7 @@ export default function Home() {
         <DockNavbar />
         <Hero />
         <ProjectsSection />
+        <TechStackSection />
         <ContributionsSection />
         <OpenSourceSection />
         <FavouriteGamesSection />
