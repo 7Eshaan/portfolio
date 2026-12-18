@@ -484,7 +484,6 @@ export const portfolioData = {
   },
   contact: {
     label: "CONTACT",
-    heading: "Say hi.",
     email: "eshaandogra7@gmail.com",
     copyright: "© 2026 Eshaan Dogra",
   },

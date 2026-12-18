@@ -39,8 +39,6 @@ export function ContactSection() {
         </div>
 
         <div className="section-body">
-          <h3 className="contact-heading">{contact.heading}</h3>
-
           <div className="contact-actions">
             <button
               type="button"

@@ -1832,19 +1832,14 @@
 
 /* Contact */
 .contact-section {
-  padding-bottom: 44px;
+  padding-bottom: 24px;
 }
 
-.contact-heading {
-  font-size: 38px;
-  line-height: 42px;
-  font-weight: 400;
-  letter-spacing: -1.4px;
-  color: var(--ink);
+.contact-section .section-gutter {
+  padding-top: 12px;
 }
 
 .contact-actions {
-  margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1921,39 +1916,61 @@
   height: 12px;
 }
 
-/* Footer stage — interactive ordered-dither black hole vortex */
+/* Footer typography and interactive ASCII lettering */
 .footer-stage {
-  position: relative;
   width: 100%;
   margin-top: 4px;
-  overflow: hidden;
+  padding: 0 4%;
 }
 
-.footer-dither {
+.footer-art {
+  container-type: inline-size;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+}
+
+.ascii-cheers {
   position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: 460px;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    #000 18%,
-    #000 100%
-  );
-  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 100%);
+  height: clamp(140px, 29cqw, 330px);
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ascii-cheers:focus-visible {
+  outline-offset: -3px;
+}
+
+.ascii-cheers-fallback {
+  font-size: clamp(40px, 22cqw, 260px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.ascii-cheers[data-ready="true"] .ascii-cheers-fallback {
+  visibility: hidden;
+}
+
+.ascii-cheers-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .footer-colophon {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 2;
-  padding: 24px 0 22px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--bg) 78%, transparent) 100%
-  );
+  padding: 18px 0 22px;
 }
 
 .footer-colophon-inner {
@@ -2187,7 +2204,7 @@
   }
 
   .footer-colophon-inner {
-    width: 88%;
+    width: 100%;
   }
 }
 
@@ -2356,10 +2373,8 @@
     gap: 6px;
   }
 
-  .contact-heading {
-    font-size: 32px;
-    line-height: 36px;
-    letter-spacing: -1.1px;
+  .contact-section .section-gutter {
+    padding-top: 4px;
   }
 
   .email-pill {
@@ -2367,11 +2382,7 @@
     padding: 9px 16px;
   }
 
-  .footer-dither {
-    height: 320px;
-  }
-
   .footer-colophon-inner {
-    width: 90%;
+    width: 100%;
   }
 }
