@@ -449,6 +449,10 @@ export const portfolioData = {
       },
     ] satisfies readonly TechStackItem[],
   },
+  resume: {
+    label: "Resume",
+    href: "/Eshaan_Dogra_Resume.pdf",
+  },
   games: {
     label: "FAVOURITE GAMES",
     items: [
