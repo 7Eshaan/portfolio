@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 
 const TEXT = "Cheers.";
+// The period falls below the page crop. Fit the visible letters to the edges.
+const VISIBLE_TEXT = TEXT.slice(0, -1);
 const RAMP = [".", ":", "-", "=", "+", "*", "#", "%", "@"] as const;
 const RING_DURATION = 2.2;
 const TRAIL_DURATION = 1.2;
@@ -154,22 +156,26 @@ export function AsciiCheers() {
       sample.width = Math.ceil(width);
       sample.height = Math.ceil(height);
       maskCtx.font = `800 100px ${family}`;
-      const probe = maskCtx.measureText(TEXT);
-      const size = Math.min(
-        ((width * 0.92) / Math.max(1, probe.width)) * 100,
-        height * 0.94,
-      );
-      maskCtx.font = `800 ${size}px ${family}`;
       maskCtx.textAlign = "center";
       maskCtx.textBaseline = "alphabetic";
-      const metrics = maskCtx.measureText(TEXT);
+      const probe = maskCtx.measureText(VISIBLE_TEXT);
+      const inkWidth =
+        probe.actualBoundingBoxLeft + probe.actualBoundingBoxRight;
+      const size = ((width * 0.995) / Math.max(1, inkWidth)) * 100;
+      maskCtx.font = `800 ${size}px ${family}`;
+      const metrics = maskCtx.measureText(VISIBLE_TEXT);
+      // Let the lower portion of the letterforms fall below the page edge.
+      const textHeight =
+        metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
       const baseline =
-        (height +
-          metrics.actualBoundingBoxAscent -
-          metrics.actualBoundingBoxDescent) /
-        2;
+        height - metrics.actualBoundingBoxDescent + textHeight * 0.24;
       maskCtx.fillStyle = "#fff";
-      maskCtx.fillText(TEXT, width / 2, baseline);
+      const center =
+        (width +
+          metrics.actualBoundingBoxLeft -
+          metrics.actualBoundingBoxRight) /
+        2;
+      maskCtx.fillText(VISIBLE_TEXT, center, baseline);
       const pixels = maskCtx.getImageData(
         0,
         0,

@@ -222,10 +222,15 @@
 }
 
 /* Main centred 765px column */
-.page-column {
+.page-column,
+.footer-colophon-inner,
+.footer-art {
   width: 765px;
   max-width: 100%;
   margin: 0 auto;
+}
+
+.page-column {
   padding-bottom: 24px;
 }
 
@@ -1918,15 +1923,14 @@
 
 /* Footer typography and interactive ASCII lettering */
 .footer-stage {
+  position: relative;
+  overflow: clip;
   width: 100%;
   margin-top: 4px;
-  padding: 0 4%;
 }
 
 .footer-art {
   container-type: inline-size;
-  width: min(100%, 1120px);
-  margin: 0 auto;
 }
 
 .ascii-cheers {
@@ -1934,7 +1938,7 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: clamp(140px, 29cqw, 330px);
+  height: clamp(120px, 26cqw, 260px);
   overflow: hidden;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -1950,7 +1954,10 @@
 }
 
 .ascii-cheers-fallback {
-  font-size: clamp(40px, 22cqw, 260px);
+  position: absolute;
+  bottom: 0;
+  transform: translateY(24%);
+  font-size: clamp(32px, 27cqw, 300px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.055em;
@@ -1970,13 +1977,10 @@
 }
 
 .footer-colophon {
-  padding: 18px 0 22px;
+  padding: 18px 0 0;
 }
 
 .footer-colophon-inner {
-  width: 765px;
-  max-width: 100%;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2146,7 +2150,9 @@
 
 /* Responsive: <= 900px */
 @media (max-width: 900px) {
-  .page-column {
+  .page-column,
+  .footer-colophon-inner,
+  .footer-art {
     width: 88%;
   }
 
@@ -2202,15 +2208,13 @@
   .section-gutter {
     width: 140px;
   }
-
-  .footer-colophon-inner {
-    width: 100%;
-  }
 }
 
 /* Responsive: <= 600px */
 @media (max-width: 600px) {
-  .page-column {
+  .page-column,
+  .footer-colophon-inner,
+  .footer-art {
     width: 90%;
   }
 
@@ -2380,9 +2384,5 @@
   .email-pill {
     font-size: 13px;
     padding: 9px 16px;
-  }
-
-  .footer-colophon-inner {
-    width: 100%;
   }
 }
