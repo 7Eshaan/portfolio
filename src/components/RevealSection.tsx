@@ -51,7 +51,6 @@ export function RevealSection({
       id={id}
       className={`section ${className}${visible ? " is-visible" : ""}`.trim()}
     >
-      <div className="section-rule" aria-hidden="true" />
       {children}
     </section>
   );

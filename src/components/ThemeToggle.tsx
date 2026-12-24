@@ -61,34 +61,28 @@ export function ThemeToggle() {
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
         aria-hidden="true"
         className="theme-toggle-icon scale-100 rotate-0 transition-transform duration-500 dark:scale-0 dark:-rotate-90"
       >
-        <circle cx="12" cy="12" r="5" />
-        <line x1="12" y1="1" x2="12" y2="3" />
-        <line x1="12" y1="21" x2="12" y2="23" />
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-        <line x1="1" y1="12" x2="3" y2="12" />
-        <line x1="21" y1="12" x2="23" y2="12" />
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+        <g stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+          <line x1="12" y1="2.2" x2="12" y2="4.6" />
+          <line x1="12" y1="19.4" x2="12" y2="21.8" />
+          <line x1="5.07" y1="5.07" x2="6.77" y2="6.77" />
+          <line x1="17.23" y1="17.23" x2="18.93" y2="18.93" />
+          <line x1="2.2" y1="12" x2="4.6" y2="12" />
+          <line x1="19.4" y1="12" x2="21.8" y2="12" />
+          <line x1="5.07" y1="18.93" x2="6.77" y2="17.23" />
+          <line x1="17.23" y1="6.77" x2="18.93" y2="5.07" />
+        </g>
       </svg>
       <svg
         viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="currentColor"
         aria-hidden="true"
         className="theme-toggle-icon scale-0 rotate-90 transition-transform duration-500 dark:scale-100 dark:rotate-0"
       >
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        <path d="M20.35 14.95A8.5 8.5 0 0 1 9.05 3.65a.55.55 0 0 0-.69-.7 9.5 9.5 0 1 0 12.69 12.69.55.55 0 0 0-.7-.69Z" />
       </svg>
     </button>
   );
