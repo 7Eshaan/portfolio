@@ -14,6 +14,7 @@ import Image from "next/image";
 import {
   type FocusEvent as ReactFocusEvent,
   type PointerEvent as ReactPointerEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -63,7 +64,47 @@ function computePosition(clientX: number, clientY: number) {
 export function ProjectsList({ items }: { items: ProjectIndexItem[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const reducedMotion = useReducedMotion() ?? false;
+
+  const pillY = useMotionValue(0);
+  const pillHeight = useMotionValue(0);
+  const springPillY = useSpring(pillY, {
+    stiffness: 460,
+    damping: 36,
+    mass: 0.65,
+  });
+  const springPillHeight = useSpring(pillHeight, {
+    stiffness: 460,
+    damping: 36,
+    mass: 0.65,
+  });
+
+  const movePillTo = useCallback(
+    (index: number, jump: boolean) => {
+      const row = rowRefs.current[index];
+      if (!row) return;
+      const top = row.offsetTop;
+      const height = row.offsetHeight;
+      if (jump || reducedMotion) {
+        pillY.jump(top);
+        pillHeight.jump(height);
+        springPillY.jump(top);
+        springPillHeight.jump(height);
+      } else {
+        pillY.set(top);
+        pillHeight.set(height);
+      }
+    },
+    [pillY, pillHeight, springPillY, springPillHeight, reducedMotion],
+  );
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const handleResize = () => movePillTo(activeIndex, true);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [activeIndex, movePillTo]);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -119,12 +160,14 @@ export function ProjectsList({ items }: { items: ProjectIndexItem[] }) {
   ) => {
     if (event.pointerType === "touch") return;
     const { x, y } = computePosition(event.clientX, event.clientY);
-    if (activeIndex === null || reducedMotion) {
+    const entering = activeIndex === null;
+    if (entering || reducedMotion) {
       jumpTo(x, y);
     } else {
       rawX.set(x);
       rawY.set(y);
     }
+    movePillTo(index, entering);
     setActiveIndex(index);
   };
 
@@ -148,6 +191,7 @@ export function ProjectsList({ items }: { items: ProjectIndexItem[] }) {
     const rect = event.currentTarget.getBoundingClientRect();
     const { x, y } = computePosition(rect.left + rect.width * 0.55, rect.top);
     jumpTo(x, y);
+    movePillTo(index, activeIndex === null);
     setActiveIndex(index);
   };
 
@@ -159,6 +203,14 @@ export function ProjectsList({ items }: { items: ProjectIndexItem[] }) {
       className="projects-index"
       data-has-active={activeIndex !== null ? "true" : "false"}
     >
+      <motion.span
+        className="project-row-pill"
+        aria-hidden="true"
+        initial={false}
+        animate={{ opacity: activeIndex !== null ? 1 : 0 }}
+        transition={{ duration: reducedMotion ? 0.08 : 0.14 }}
+        style={{ y: springPillY, height: springPillHeight }}
+      />
       {items.map((item, index) => {
         const isActive = activeIndex === index;
         const primaryLang = item.language ?? item.tech[0] ?? null;
@@ -166,6 +218,9 @@ export function ProjectsList({ items }: { items: ProjectIndexItem[] }) {
         return (
           <a
             key={item.url}
+            ref={(node) => {
+              rowRefs.current[index] = node;
+            }}
             href={item.url}
             target="_blank"
             rel="noreferrer"

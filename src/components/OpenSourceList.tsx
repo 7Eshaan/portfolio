@@ -1,8 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MergedPullRequest } from "@/lib/github";
 
 const MAX_VISIBLE_PRS = 5;
@@ -66,7 +71,52 @@ export function OpenSourceList({
   const [expanded, setExpanded] = useState(false);
   const [hoveredUrl, setHoveredUrl] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef(new Map<string, HTMLAnchorElement>());
   const reducedMotion = useReducedMotion() ?? false;
+
+  const pillY = useMotionValue(0);
+  const pillHeight = useMotionValue(0);
+  const springPillY = useSpring(pillY, {
+    stiffness: 460,
+    damping: 36,
+    mass: 0.65,
+  });
+  const springPillHeight = useSpring(pillHeight, {
+    stiffness: 460,
+    damping: 36,
+    mass: 0.65,
+  });
+
+  const movePillTo = useCallback(
+    (url: string, jump: boolean) => {
+      const row = rowRefs.current.get(url);
+      if (!row) return;
+      const top = row.offsetTop;
+      const height = row.offsetHeight;
+      if (jump || reducedMotion) {
+        pillY.jump(top);
+        pillHeight.jump(height);
+        springPillY.jump(top);
+        springPillHeight.jump(height);
+      } else {
+        pillY.set(top);
+        pillHeight.set(height);
+      }
+    },
+    [pillY, pillHeight, springPillY, springPillHeight, reducedMotion],
+  );
+
+  const activateRow = (url: string) => {
+    movePillTo(url, hoveredUrl === null);
+    setHoveredUrl(url);
+  };
+
+  useEffect(() => {
+    if (!hoveredUrl) return;
+    const handleResize = () => movePillTo(hoveredUrl, true);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [hoveredUrl, movePillTo]);
 
   useEffect(() => {
     const el = cardRef.current;
@@ -136,6 +186,14 @@ export function OpenSourceList({
       )}
 
       <div ref={cardRef} className="oss-card">
+        <motion.span
+          className="oss-row-pill"
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: hoveredUrl !== null ? 1 : 0 }}
+          transition={{ duration: reducedMotion ? 0.08 : 0.14 }}
+          style={{ y: springPillY, height: springPillHeight }}
+        />
         {visiblePrs.map((pr) => {
           const greenBlocks = getDiffBlocks(pr.additions, pr.deletions);
           const totalChanged = pr.additions + pr.deletions;
@@ -143,6 +201,10 @@ export function OpenSourceList({
           return (
             <a
               key={pr.url}
+              ref={(node) => {
+                if (node) rowRefs.current.set(pr.url, node);
+                else rowRefs.current.delete(pr.url);
+              }}
               href={pr.url}
               target="_blank"
               rel="noreferrer"
@@ -150,37 +212,12 @@ export function OpenSourceList({
               data-active={isActive ? "true" : "false"}
               onPointerEnter={(event) => {
                 if (event.pointerType !== "touch") {
-                  setHoveredUrl(pr.url);
+                  activateRow(pr.url);
                 }
               }}
-              onFocus={() => setHoveredUrl(pr.url)}
+              onFocus={() => activateRow(pr.url)}
               className="oss-row"
             >
-              <AnimatePresence>
-                {isActive && (
-                  <motion.span
-                    layoutId="oss-row-pill"
-                    className="oss-row-pill"
-                    aria-hidden="true"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={
-                      reducedMotion
-                        ? { duration: 0.08 }
-                        : {
-                            layout: {
-                              type: "spring",
-                              stiffness: 460,
-                              damping: 36,
-                              mass: 0.65,
-                            },
-                            opacity: { duration: 0.14 },
-                          }
-                    }
-                  />
-                )}
-              </AnimatePresence>
               <Image
                 src={pr.ownerAvatar}
                 alt={`${pr.owner} avatar`}
