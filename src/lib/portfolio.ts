@@ -469,10 +469,10 @@ export const portfolioData = {
         alt: "The Walking Dead by Telltale official poster",
       },
       {
-        title: "Counter-Strike 2",
-        studio: "Valve",
-        image: "/games/cs2.jpg",
-        alt: "Counter-Strike 2 official poster",
+        title: "Fortnite",
+        studio: "Epic Games",
+        image: "/games/fortnite.jpg",
+        alt: "Fortnite Chapter 2 official poster",
       },
       {
         title: "Minecraft",
